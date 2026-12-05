@@ -1,8 +1,8 @@
 :root{--px:4px;--ink:#1b1230;--panel:#2b1f4a;--panel2:#3d2d66;--edge:#0d0820;--accent:#ffb84d;--accent2:#f18b32;--sky:#5ec2f2;--good:#6fd36b;--bad:#ff6b6b;--text:#f6f1ff;--muted:#b9acd9}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;font-family:var(--font-body),monospace;font-size:22px;line-height:1.2;image-rendering:pixelated}
+html,body{margin:0;min-height:100%;font-family:var(--font-body),"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",monospace;font-size:22px;line-height:1.2;image-rendering:pixelated}
 body{background:#1b1230;color:var(--text);-webkit-font-smoothing:none}
-h1,h2,h3,.pixel{font-family:var(--font-pixel),monospace;font-weight:400;line-height:1.5}
+h1,h2,h3,.pixel{font-family:var(--font-pixel),"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",monospace;font-weight:400;line-height:1.5}
 button,input,select{font:inherit;color:inherit;border-radius:0}
 button{cursor:pointer}
 a{color:inherit}
@@ -15,3 +15,9 @@ a{color:inherit}
 .px-btn:disabled{opacity:.55;cursor:not-allowed}
 .px-input{padding:10px 12px;background:#120b26;border:4px solid var(--edge);color:var(--text);font-size:22px;box-shadow:inset 3px 3px 0 #00000066}
 .px-input:focus{outline:4px solid var(--accent)}
+/* Press Start 2P has no Vietnamese letters, so Vietnamese uses VT323 (which does) at a size that matches. */
+html[lang="vi"]{--font-pixel:var(--font-body),monospace}
+html[lang="vi"] :is(button,h2,h3,.top a,.eyebrow){font-size:22px!important;letter-spacing:0!important}
+html[lang="vi"] h1{font-size:clamp(40px,6vw,68px)!important}
+html[lang="vi"] .top h1{font-size:26px!important}
+html[lang="vi"] [class*="logo"]{font-size:26px!important}

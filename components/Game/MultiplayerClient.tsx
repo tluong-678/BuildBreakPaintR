@@ -6,6 +6,7 @@ import { createBrowserSupabase } from "@/lib/supabase/client";
 import type { RemotePlayer } from "./GameCanvas";
 import type { BlockData, Tool, WorldData } from "./types";
 import styles from "./Game.module.css";
+import { LangSelect, useI18n } from "@/lib/i18n";
 
 const GameCanvas = dynamic(() => import("./GameCanvas"), { ssr: false });
 
@@ -31,6 +32,9 @@ const slotKey = (room: string) => `bbp-room-saves:${room}`;
 const readSaves = (room: string): RoomSave[] => { try { return JSON.parse(localStorage.getItem(slotKey(room)) || "[]"); } catch { return []; } };
 
 export default function MultiplayerClient() {
+  const { t } = useI18n();
+  const tRef = useRef(t);
+  tRef.current = t;
   const myId = useRef("");
   if (!myId.current) myId.current = typeof crypto !== "undefined" ? crypto.randomUUID() : String(Math.random());
   const [username, setUsername] = useState("Player");
@@ -43,7 +47,7 @@ export default function MultiplayerClient() {
   const [remote, setRemote] = useState<RemotePlayer[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
-  const [connection, setConnection] = useState("Connecting…");
+  const [connection, setConnection] = useState<"connecting" | "online" | "notConfigured" | string>("connecting");
   const [vote, setVote] = useState<Vote | null>(null);
   const [saves, setSaves] = useState<RoomSave[]>([]);
   const [showLoad, setShowLoad] = useState(false);
@@ -91,20 +95,20 @@ export default function MultiplayerClient() {
   // Count of eligible voters = players currently in the room.
   const finishVote = useCallback((v: Vote, passed: boolean) => {
     setVote(null);
-    if (!passed) { say(`Vote to ${v.kind} failed.`, true); return; }
+    if (!passed) { say(tRef.current("voteFailed", { kind: tRef.current(v.kind === "save" ? "kindSave" : "kindLoad") }), true); return; }
     if (v.kind === "save") {
       const entry: RoomSave = { id: v.id, name: v.name, at: new Date().toISOString(), by: v.byName, world: v.world };
       const list = [entry, ...readSaves(roomRef.current)].slice(0, 5);
       try { localStorage.setItem(slotKey(roomRef.current), JSON.stringify(list)); } catch { /* storage full */ }
       setSaves(list);
-      say(`World saved: "${v.name}".`, true);
+      say(tRef.current("worldSavedAs", { what: v.name }), true);
       if (v.by === myId.current) {
         fetch("/api/saves", { method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name: `[${roomRef.current}] ${v.name}`.slice(0, 50), type: "manual", world: v.world }) }).catch(() => {});
       }
     } else {
       setBlocks(v.world.blocks);
-      say(`World loaded: "${v.name}".`, true);
+      say(tRef.current("worldLoadedAs", { what: v.name }), true);
     }
   }, [say]);
   const evaluate = useCallback((v: Vote) => {
@@ -119,7 +123,7 @@ export default function MultiplayerClient() {
   useEffect(() => {
     let supabase;
     try { supabase = createBrowserSupabase(); }
-    catch { setConnection("Supabase not configured"); return; }
+    catch { setConnection("notConfigured"); return; }
     remoteRef.current.clear(); setRemote([]); setBlocks(starterBlocks); setVote(null);
     const channel = supabase.channel(`world:${room}`, { config: { presence: { key: myId.current }, broadcast: { self: false } } });
     channelRef.current = channel;
@@ -131,10 +135,10 @@ export default function MultiplayerClient() {
       setRemote([...remoteRef.current.values()]);
     });
     channel.on("presence", { event: "join" }, ({ key, newPresences }) => {
-      if (key !== myId.current) say(`${(newPresences[0] as any)?.username ?? "Player"} joined.`, true);
+      if (key !== myId.current) say(tRef.current("joined", { name: (newPresences[0] as any)?.username ?? tRef.current("player") }), true);
     });
     channel.on("presence", { event: "leave" }, ({ key, leftPresences }) => {
-      if (key !== myId.current) say(`${(leftPresences[0] as any)?.username ?? "Player"} left.`, true);
+      if (key !== myId.current) say(tRef.current("left", { name: (leftPresences[0] as any)?.username ?? tRef.current("player") }), true);
     });
     channel.on("broadcast", { event: "chat" }, ({ payload }) => setMessages(old => [...old, payload as ChatMessage].slice(-100)));
     channel.on("broadcast", { event: "op" }, ({ payload }) => applyOp(payload as Op));
@@ -154,7 +158,7 @@ export default function MultiplayerClient() {
     channel.on("broadcast", { event: "vote-start" }, ({ payload }) => {
       const v = payload as Vote;
       if (voteRef.current) return;
-      say(`${v.byName} proposed to ${v.kind} the world.`, true);
+      say(tRef.current("proposedBy", { name: v.byName, kind: tRef.current(v.kind === "save" ? "kindSave" : "kindLoad") }), true);
       evaluate(v);
     });
     channel.on("broadcast", { event: "vote-cast" }, ({ payload }) => {
@@ -164,7 +168,7 @@ export default function MultiplayerClient() {
       evaluate(yes ? { ...v, yes: [...v.yes, voter] } : { ...v, no: [...v.no, voter] });
     });
     channel.subscribe(async status => {
-      setConnection(status === "SUBSCRIBED" ? "Online" : status);
+      setConnection(status === "SUBSCRIBED" ? "online" : status);
       if (status === "SUBSCRIBED") {
         await channel.track({ username: usernameRef.current, color });
         send("sync-req", { from: myId.current });
@@ -185,7 +189,7 @@ export default function MultiplayerClient() {
   function groundClick([x, y, z]: [number, number, number]) {
     if (tool !== "build") return;
     const block = { id: crypto.randomUUID(), x, y, z, color: paint };
-    if (blocksRef.current.length >= MAX_BLOCKS) return say(`Block limit reached (${MAX_BLOCKS}).`, true);
+    if (blocksRef.current.length >= MAX_BLOCKS) return say(t("blockLimit", { n: MAX_BLOCKS }), true);
     applyOp({ kind: "add", block }); send("op", { kind: "add", block });
   }
 
@@ -200,10 +204,10 @@ export default function MultiplayerClient() {
   }
 
   function propose(kind: "save" | "load", world: WorldData, name: string) {
-    if (voteRef.current) return say("A vote is already running.", true);
+    if (voteRef.current) return say(t("voteBusy"), true);
     const v: Vote = { id: crypto.randomUUID(), kind, by: myId.current, byName: username, name, world, yes: [myId.current], no: [], deadline: Date.now() + VOTE_SECONDS * 1000 };
     send("vote-start", v);
-    say(`You proposed to ${kind} the world.`, true);
+    say(t("youProposed", { kind: t(kind === "save" ? "kindSave" : "kindLoad") }), true);
     evaluate(v);
   }
   function cast(yes: boolean) {
@@ -214,57 +218,57 @@ export default function MultiplayerClient() {
   const voted = vote && (vote.yes.includes(myId.current) || vote.no.includes(myId.current));
 
   return <main className={styles.multiPage}>
-    <header className={styles.top}><a href="/game">← Solo</a><h1>Multiplayer</h1><span>{connection} · {room}</span><a href="/">Title</a></header>
+    <header className={styles.top}><a href="/game">{t("solo")}</a><h1>{t("mpTitle")}</h1><span>{connection === "connecting" || connection === "online" || connection === "notConfigured" ? t(connection) : connection} · {room}</span><LangSelect className={styles.langSel} /><a href="/">{t("titleLink")}</a></header>
     <div className={styles.mpBody}>
       <div style={{ display: "flex", flexDirection: "column", minHeight: 0 }}>
         <section className={styles.stage}>
           <GameCanvas blocks={blocks} shirt={color} remotePlayers={remote} onPlayerMove={onMove} onBlockClick={blockClick} onGroundClick={groundClick} />
         </section>
         <nav className={styles.toolbar}>
-          {(["build", "break", "paint"] as Tool[]).map(t => <button key={t} className={tool === t ? styles.active : ""} onClick={() => setTool(t)}>{t}</button>)}
-          <label className={styles.color}>Color <input type="color" value={paint} onChange={e => setPaint(e.target.value)} /></label>
+          {(["build", "break", "paint"] as Tool[]).map(k => <button key={k} className={tool === k ? styles.active : ""} onClick={() => setTool(k)}>{t(k)}</button>)}
+          <label className={styles.color}>{t("color")} <input type="color" value={paint} onChange={e => setPaint(e.target.value)} /></label>
         </nav>
       </div>
       <aside className={styles.mpSide}>
         <div className={styles.mpBlock}>
-          <h3>Room</h3>
+          <h3>{t("room")}</h3>
           <div className={styles.chatInput} style={{ marginTop: 0 }}>
-            <input value={roomDraft} onChange={e => setRoomDraft(e.target.value.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 32))} onKeyDown={e => { if (e.key === "Enter") setRoom(roomDraft || "public-lobby"); }} aria-label="Room name" />
-            <button onClick={() => setRoom(roomDraft || "public-lobby")}>Join</button>
+            <input value={roomDraft} onChange={e => setRoomDraft(e.target.value.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 32))} onKeyDown={e => { if (e.key === "Enter") setRoom(roomDraft || "public-lobby"); }} aria-label={t("roomName")} />
+            <button onClick={() => setRoom(roomDraft || "public-lobby")}>{t("join")}</button>
           </div>
         </div>
         <div className={styles.mpBlock}>
-          <h3>Players ({players.length})</h3>
-          <div className={styles.players}>{players.map(p => <span className={styles.chip} key={p.id}><i style={{ background: p.color }} />{p.username}{p.id === myId.current ? " (you)" : ""}</span>)}</div>
+          <h3>{t("players", { n: players.length })}</h3>
+          <div className={styles.players}>{players.map(p => <span className={styles.chip} key={p.id}><i style={{ background: p.color }} />{p.username}{p.id === myId.current ? t("you") : ""}</span>)}</div>
         </div>
         <div className={styles.mpBlock}>
-          <h3>World · vote needed</h3>
+          <h3>{t("worldVote")}</h3>
           <div className={styles.actionsRow}>
-            <button className={styles.panelBtn} disabled={!!vote} onClick={() => propose("save", { version: 1, blocks }, `Save ${new Date().toLocaleTimeString()}`)}>Vote save</button>
-            <button className={styles.panelBtn} disabled={!!vote} onClick={() => { setSaves(readSaves(room)); setShowLoad(s => !s); }}>Vote load</button>
+            <button className={styles.panelBtn} disabled={!!vote} onClick={() => propose("save", { version: 1, blocks }, `Save ${new Date().toLocaleTimeString()}`)}>{t("voteSave")}</button>
+            <button className={styles.panelBtn} disabled={!!vote} onClick={() => { setSaves(readSaves(room)); setShowLoad(s => !s); }}>{t("voteLoad")}</button>
           </div>
           {showLoad && <div style={{ marginTop: 8, display: "grid", gap: 6 }}>
-            {saves.length === 0 && <span>No saves in this room yet.</span>}
-            {saves.map(s => <div className={styles.saveRow} key={s.id}><span>{s.name}</span><button className={styles.panelBtn} disabled={!!vote} onClick={() => { setShowLoad(false); propose("load", s.world, s.name); }}>Load</button></div>)}
+            {saves.length === 0 && <span>{t("noRoomSaves")}</span>}
+            {saves.map(s => <div className={styles.saveRow} key={s.id}><span>{s.name}</span><button className={styles.panelBtn} disabled={!!vote} onClick={() => { setShowLoad(false); propose("load", s.world, s.name); }}>{t("load")}</button></div>)}
           </div>}
         </div>
         {vote && <div className={styles.vote}>
-          <p><b>{vote.byName}</b> wants to <b>{vote.kind}</b> "{vote.name}"</p>
-          <p>Yes {vote.yes.length} · No {vote.no.length} · {Math.max(0, Math.ceil((vote.deadline - now) / 1000))}s</p>
+          <p>{t("voteWants", { name: vote.byName, kind: t(vote.kind === "save" ? "kindSave" : "kindLoad"), what: vote.name })}</p>
+          <p>{t("voteCounts", { y: vote.yes.length, n: vote.no.length, s: Math.max(0, Math.ceil((vote.deadline - now) / 1000)) })}</p>
           <div className={styles.actionsRow}>
-            <button className={`${styles.panelBtn} ${styles.yes}`} disabled={!!voted} onClick={() => cast(true)}>Yes</button>
-            <button className={`${styles.panelBtn} ${styles.no}`} disabled={!!voted} onClick={() => cast(false)}>No</button>
+            <button className={`${styles.panelBtn} ${styles.yes}`} disabled={!!voted} onClick={() => cast(true)}>{t("yes")}</button>
+            <button className={`${styles.panelBtn} ${styles.no}`} disabled={!!voted} onClick={() => cast(false)}>{t("no")}</button>
           </div>
         </div>}
         <div className={styles.chat}>
-          <h3>Chat</h3>
+          <h3>{t("chat")}</h3>
           <div className={styles.chatMessages}>
             {messages.map(m => m.system ? <p className={styles.sys} key={m.id}>* {m.text}</p> : <p key={m.id}><b>{m.username}:</b> {m.text}</p>)}
             <div ref={chatEnd} />
           </div>
           <div className={styles.chatInput}>
-            <input value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === "Enter") chat(); }} placeholder="Say something…" aria-label="Chat message" />
-            <button onClick={chat}>Send</button>
+            <input value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === "Enter") chat(); }} placeholder={t("say")} aria-label={t("chatMsg")} />
+            <button onClick={chat}>{t("send")}</button>
           </div>
         </div>
       </aside>
