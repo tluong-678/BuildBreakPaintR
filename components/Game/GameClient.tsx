@@ -133,7 +133,7 @@ export default function GameClient() {
           setBlocks(parsed.blocks.map((b:any) => ({...b, id: String(b.id || crypto.randomUUID()) })));
           setMessage("World imported"); setPanel("none");
         } catch(err) { setMessage(err instanceof Error ? err.message : "Import failed."); }
-      }} /></label><button onClick={() => setPanel("camera")}>Camera setting</button><button onClick={() => setPanel("none")}>Continue</button><a href="/">Title</a></>}
+      }} /></label><button onClick={() => setPanel("camera")}>Camera setting</button><button onClick={() => setPanel("none")}>Continue</button><a href="/multiplayer">Multiplayer</a><a href="/">Title</a></>}
       {panel === "save" && <><h2>Save world</h2><input value={saveName} onChange={e => setSaveName(e.target.value)} placeholder="Save name" /><button onClick={() => save("manual").then(() => { setMessage("Saved"); setPanel("none"); }).catch(e => setMessage(e.message))}>Save</button></>}
       {panel === "load" && <><h2>Load world</h2><button onClick={() => {
         try {
