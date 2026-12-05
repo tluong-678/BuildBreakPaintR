@@ -82,6 +82,21 @@ function Player({ blocks }: { blocks: BlockData[] }) {
   </group>;
 }
 
+// Ground and grid follow the camera so the world never ends.
+function Ground({ onGroundClick }: { onGroundClick: (point: [number, number, number]) => void }) {
+  const ref = useRef<THREE.Group>(null);
+  useFrame(({ camera }) => {
+    if (ref.current) ref.current.position.set(Math.round(camera.position.x), 0, Math.round(camera.position.z));
+  });
+  return <group ref={ref}>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.51, 0]} receiveShadow
+      onClick={e => { e.stopPropagation(); onGroundClick([Math.round(e.point.x), 0, Math.round(e.point.z)]); }}>
+      <planeGeometry args={[400, 400]} />
+      <meshStandardMaterial color="#83b96d" />
+    </mesh>
+  </group>;
+}
+
 export default function GameCanvas({ blocks, onBlockClick, onGroundClick, fov = 55 }: {
   blocks: BlockData[];
   onBlockClick: (id: string) => void;
@@ -90,16 +105,13 @@ export default function GameCanvas({ blocks, onBlockClick, onGroundClick, fov = 
 }) {
   return <Canvas shadows camera={{ position: [9, 8, 11], fov }}>
     <color attach="background" args={["#b9dcf5"]} />
+    <fog attach="fog" args={["#b9dcf5", 60, 160]} />
     <ambientLight intensity={0.75} />
     <directionalLight position={[8, 12, 5]} intensity={1.4} castShadow />
     <Player blocks={blocks} />
     {blocks.map(block => <Block key={block.id} block={block} onClick={onBlockClick} />)}
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.51, 0]} receiveShadow
-      onClick={e => { e.stopPropagation(); onGroundClick([Math.round(e.point.x), 0, Math.round(e.point.z)]); }}>
-      <planeGeometry args={[100, 100]} />
-      <meshStandardMaterial color="#83b96d" />
-    </mesh>
-    <Grid args={[100, 100]} position={[0, -0.5, 0]} cellSize={1} cellThickness={0.5} sectionSize={5} sectionThickness={1} fadeDistance={45} />
+    <Ground onGroundClick={onGroundClick} />
+    <Grid position={[0, -0.5, 0]} cellSize={1} cellThickness={0.5} sectionSize={5} sectionThickness={1} fadeDistance={60} infiniteGrid />
     <OrbitControls makeDefault minDistance={3} maxDistance={35} maxPolarAngle={Math.PI / 2.05} />
   </Canvas>;
 }
