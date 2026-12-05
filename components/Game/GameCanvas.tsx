@@ -2,7 +2,7 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { Grid, OrbitControls } from "@react-three/drei";
+import { Grid, Html, OrbitControls } from "@react-three/drei";
 import type { BlockData } from "./types";
 
 function Block({ block, onClick }: { block: BlockData; onClick: (id: string) => void }) {
@@ -14,7 +14,46 @@ function Block({ block, onClick }: { block: BlockData; onClick: (id: string) => 
 }
 
 
-function Player({ blocks }: { blocks: BlockData[] }) {
+export type RemotePlayer = { id: string; username: string; color: string; x: number; y: number; z: number; ry: number };
+
+function Character({ shirt = "#e63946", legs }: { shirt?: string; legs?: React.RefObject<THREE.Group | null> }) {
+  return <>
+    <mesh raycast={() => null} position={[0, 0.95, 0]} castShadow><boxGeometry args={[0.5, 0.5, 0.5]} /><meshStandardMaterial color="#f2c9a0" /></mesh>
+    <mesh raycast={() => null} position={[0, 0.5, 0]} castShadow><boxGeometry args={[0.55, 0.65, 0.3]} /><meshStandardMaterial color={shirt} /></mesh>
+    <mesh raycast={() => null} position={[0, 1.12, 0.13]}><boxGeometry args={[0.53, 0.2, 0.26]} /><meshStandardMaterial color="#4a2c17" /></mesh>
+    <mesh raycast={() => null} position={[-0.1, 0.97, 0.26]}><boxGeometry args={[0.07, 0.07, 0.02]} /><meshStandardMaterial color="#111" /></mesh>
+    <mesh raycast={() => null} position={[0.1, 0.97, 0.26]}><boxGeometry args={[0.07, 0.07, 0.02]} /><meshStandardMaterial color="#111" /></mesh>
+    <group ref={legs} position={[0, 0.2, 0]}>
+      <mesh raycast={() => null} position={[-0.14, -0.02, 0]} castShadow><boxGeometry args={[0.2, 0.4, 0.22]} /><meshStandardMaterial color="#264a8c" /></mesh>
+      <mesh raycast={() => null} position={[0.14, -0.02, 0]} castShadow><boxGeometry args={[0.2, 0.4, 0.22]} /><meshStandardMaterial color="#264a8c" /></mesh>
+    </group>
+  </>;
+}
+
+function Remote({ p }: { p: RemotePlayer }) {
+  const group = useRef<THREE.Group>(null);
+  const legs = useRef<THREE.Group>(null);
+  const last = useRef(new THREE.Vector3(p.x, p.y, p.z));
+  useFrame((state, delta) => {
+    const g = group.current; if (!g) return;
+    const target = new THREE.Vector3(p.x, p.y, p.z);
+    const moving = g.position.distanceTo(target) > 0.05;
+    g.position.lerp(target, Math.min(1, delta * 10));
+    let d = p.ry - g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
+    g.rotation.y += d * Math.min(1, delta * 10);
+    if (legs.current) legs.current.rotation.x = moving ? Math.sin(state.clock.elapsedTime * 10) * 0.6 : 0;
+    last.current.copy(g.position);
+  });
+  return <group ref={group} position={[p.x, p.y, p.z]}>
+    <Character shirt={p.color} legs={legs} />
+    <Html position={[0, 1.55, 0]} center distanceFactor={9} style={{ pointerEvents: "none" }}>
+      <span style={{ fontFamily: "var(--font-pixel), monospace", fontSize: 11, color: "#fff", background: "#1b1230cc", border: "3px solid #0d0820", padding: "3px 6px", whiteSpace: "nowrap" }}>{p.username}</span>
+    </Html>
+  </group>;
+}
+
+function Player({ blocks, shirt, onMove }: { blocks: BlockData[]; shirt?: string; onMove?: (x: number, y: number, z: number, ry: number) => void }) {
+  const lastSend = useRef(0);
   const group = useRef<THREE.Group>(null);
   const legs = useRef<THREE.Group>(null);
   const keys = useRef(new Set<string>());
@@ -62,6 +101,7 @@ function Player({ blocks }: { blocks: BlockData[] }) {
     g.position.y += vel.current * delta;
     if (g.position.y <= floor) { g.position.y = floor; vel.current = 0; if (k.has(" ")) vel.current = 7; }
     if (legs.current) legs.current.rotation.x = moving ? Math.sin(state.clock.elapsedTime * 10) * 0.6 : 0;
+    if (onMove && state.clock.elapsedTime - lastSend.current > 0.1) { lastSend.current = state.clock.elapsedTime; onMove(g.position.x, g.position.y, g.position.z, g.rotation.y); }
     const c = controls as unknown as { target: THREE.Vector3; update: () => void } | null;
     if (c?.target) {
       const delta3 = g.position.clone().add(new THREE.Vector3(0, 0.8, 0)).sub(c.target).multiplyScalar(Math.min(1, delta * 6));
@@ -69,17 +109,7 @@ function Player({ blocks }: { blocks: BlockData[] }) {
     }
   });
 
-  return <group ref={group} position={[2, 2, 3]}>
-    <mesh raycast={() => null} position={[0, 0.95, 0]} castShadow><boxGeometry args={[0.5, 0.5, 0.5]} /><meshStandardMaterial color="#f2c9a0" /></mesh>
-    <mesh raycast={() => null} position={[0, 0.5, 0]} castShadow><boxGeometry args={[0.55, 0.65, 0.3]} /><meshStandardMaterial color="#e63946" /></mesh>
-    <mesh raycast={() => null} position={[0, 1.12, 0.13]}><boxGeometry args={[0.53, 0.2, 0.26]} /><meshStandardMaterial color="#4a2c17" /></mesh>
-    <mesh raycast={() => null} position={[-0.1, 0.97, 0.26]}><boxGeometry args={[0.07, 0.07, 0.02]} /><meshStandardMaterial color="#111" /></mesh>
-    <mesh raycast={() => null} position={[0.1, 0.97, 0.26]}><boxGeometry args={[0.07, 0.07, 0.02]} /><meshStandardMaterial color="#111" /></mesh>
-    <group ref={legs} position={[0, 0.2, 0]}>
-      <mesh raycast={() => null} position={[-0.14, -0.02, 0]} castShadow><boxGeometry args={[0.2, 0.4, 0.22]} /><meshStandardMaterial color="#264a8c" /></mesh>
-      <mesh raycast={() => null} position={[0.14, -0.02, 0]} castShadow><boxGeometry args={[0.2, 0.4, 0.22]} /><meshStandardMaterial color="#264a8c" /></mesh>
-    </group>
-  </group>;
+  return <group ref={group} position={[2, 2, 3]}><Character shirt={shirt} legs={legs} /></group>;
 }
 
 // Ground and grid follow the camera so the world never ends.
@@ -97,18 +127,22 @@ function Ground({ onGroundClick }: { onGroundClick: (point: [number, number, num
   </group>;
 }
 
-export default function GameCanvas({ blocks, onBlockClick, onGroundClick, fov = 55 }: {
+export default function GameCanvas({ blocks, onBlockClick, onGroundClick, fov = 55, shirt, remotePlayers = [], onPlayerMove }: {
   blocks: BlockData[];
   onBlockClick: (id: string) => void;
   onGroundClick: (point: [number, number, number]) => void;
   fov?: number;
+  shirt?: string;
+  remotePlayers?: RemotePlayer[];
+  onPlayerMove?: (x: number, y: number, z: number, ry: number) => void;
 }) {
   return <Canvas shadows camera={{ position: [9, 8, 11], fov }}>
-    <color attach="background" args={["#b9dcf5"]} />
-    <fog attach="fog" args={["#b9dcf5", 60, 160]} />
+    <color attach="background" args={["#9ad9f8"]} />
+    <fog attach="fog" args={["#9ad9f8", 60, 160]} />
     <ambientLight intensity={0.75} />
     <directionalLight position={[8, 12, 5]} intensity={1.4} castShadow />
-    <Player blocks={blocks} />
+    <Player blocks={blocks} shirt={shirt} onMove={onPlayerMove} />
+    {remotePlayers.map(p => <Remote key={p.id} p={p} />)}
     {blocks.map(block => <Block key={block.id} block={block} onClick={onBlockClick} />)}
     <Ground onGroundClick={onGroundClick} />
     <Grid position={[0, -0.5, 0]} cellSize={1} cellThickness={0.5} sectionSize={5} sectionThickness={1} fadeDistance={60} infiniteGrid />

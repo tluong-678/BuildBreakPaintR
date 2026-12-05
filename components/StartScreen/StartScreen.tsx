@@ -38,14 +38,13 @@ export default function StartScreen() {
   }
 
   return <main className={styles.screen}>
-    <div className={styles.glow} />
-    <header className={styles.header}><div className={styles.logo}>🧱 BBP</div><div className={styles.headerRight}>{user ? <><span>Hi, {user.username}</span><button onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); setUser(null); }}>Log out</button></> : <button onClick={() => setMode("login")}>Log in</button>}<select aria-label="Language" defaultValue="en"><option value="en">English</option><option value="vi">Tiếng Việt</option><option value="zh">中文</option></select></div></header>
+    <header className={styles.header}><div className={styles.logo}><img src="/logo.svg" alt="" />BBP</div><div className={styles.headerRight}>{user ? <><span>Hi, {user.username}</span><button onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); setUser(null); }}>Log out</button></> : <button onClick={() => setMode("login")}>Log in</button>}<select aria-label="Language" defaultValue="en"><option value="en">English</option><option value="vi">Tiếng Việt</option><option value="zh">中文</option></select></div></header>
     <section className={styles.hero}>
       <div className={styles.copy}><p className={styles.eyebrow}>YOUR WORLD. YOUR RULES.</p><h1>Build, Break,<br/><span>Paint!</span></h1><p className={styles.description}>Welcome to Build, Break, Paint! You can build, break and paint there!</p>
-        <div className={styles.actions}><button className={styles.primary} onClick={() => user ? window.location.assign("/game") : setMode("login")}>▶ Play</button><button className={styles.secondary} onClick={() => user ? window.location.assign("/multiplayer") : setMode("login")}>🌐 Multiplayer</button></div>
+        <div className={styles.actions}><button className={styles.primary} onClick={() => user ? window.location.assign("/game") : setMode("login")}>▶ Play</button><button className={styles.secondary} onClick={() => user ? window.location.assign("/multiplayer") : setMode("login")}>Multiplayer</button></div>
         {!user && <p className={styles.hint}>Sign in or create an account to start playing.</p>}
       </div>
-      <div className={styles.art} aria-hidden="true"><div className={`${styles.cube} ${styles.c1}`}/><div className={`${styles.cube} ${styles.c2}`}/><div className={`${styles.cube} ${styles.c3}`}/><div className={styles.avatar}><div className={styles.head}><i/><i/></div><div className={styles.body}/><div className={`${styles.leg} ${styles.l1}`}/><div className={`${styles.leg} ${styles.l2}`}/></div><div className={styles.platform}/></div>
+      <div className={styles.art} aria-hidden="true"><img className={`${styles.blockImg} ${styles.b1}`} src="/logo.svg" alt="" /><img className={`${styles.blockImg} ${styles.b2}`} src="/logo.svg" alt="" /><img className={`${styles.blockImg} ${styles.b3}`} src="/logo.svg" alt="" /><img className={styles.heroImg} src="/hero.svg" alt="" /></div>
     </section>
     {mode && <div className={styles.overlay} onMouseDown={e => { if (e.target === e.currentTarget) setMode(null); }}><section className={styles.modal}>
       <button className={styles.x} onClick={() => setMode(null)}>×</button><h2>{mode === "login" ? "Welcome back" : "Create account"}</h2><p>{mode === "login" ? "Log in to continue your world." : "Choose a username and password."}</p>
