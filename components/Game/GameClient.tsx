@@ -40,10 +40,11 @@ export default function GameClient() {
         });
     const data = await response.json();
     if (!response.ok) {
-      if (response.status === 401 && typeof window !== "undefined") {
+      if ((response.status === 401 || response.status >= 500) && typeof window !== "undefined") {
         localStorage.setItem("bbp-local-world", JSON.stringify({ name: saveName, world, savedAt: new Date().toISOString() }));
         lastSaved.current = JSON.stringify(world);
         setLocalBackup(true);
+        if (response.status >= 500) setMessage("Cloud save unavailable - saved on this device");
         return { success: true, local: true };
       }
       throw new Error(data.error || "Save failed");
@@ -111,7 +112,7 @@ export default function GameClient() {
   }
 
   return <main className={styles.page}>
-    <header className={styles.top}><a href="/">← Build, Break, Paint!</a><span>{message}</span><button onClick={() => setPanel("menu")}>☰ Menu</button></header>
+    <header className={styles.top}><a href="/">← Build, Break, Paint!</a><span>{message || "Move: WASD / arrows · Jump: Space"}</span><button onClick={() => setPanel("menu")}>☰ Menu</button></header>
     <section className={styles.stage}><GameCanvas blocks={blocks} fov={fov} onBlockClick={blockClick} onGroundClick={groundClick} /></section>
     <nav className={styles.toolbar}>
       {(["build", "break", "paint"] as Tool[]).map(t => <button key={t} className={tool === t ? styles.active : ""} onClick={() => setTool(t)}>{t.toUpperCase()}</button>)}
