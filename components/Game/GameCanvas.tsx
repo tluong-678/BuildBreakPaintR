@@ -1,5 +1,7 @@
 "use client";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useRef } from "react";
+import * as THREE from "three";
 import { Grid, OrbitControls } from "@react-three/drei";
 import type { BlockData } from "./types";
 
@@ -9,6 +11,75 @@ function Block({ block, onClick }: { block: BlockData; onClick: (id: string) => 
     <boxGeometry args={[1, 1, 1]} />
     <meshStandardMaterial color={block.color} />
   </mesh>;
+}
+
+
+function Player({ blocks }: { blocks: BlockData[] }) {
+  const group = useRef<THREE.Group>(null);
+  const legs = useRef<THREE.Group>(null);
+  const keys = useRef(new Set<string>());
+  const { camera, controls } = useThree();
+  const vel = useRef(0);
+  const dir = new THREE.Vector3();
+  const fwd = new THREE.Vector3();
+  const right = new THREE.Vector3();
+
+  useEffect(() => {
+    const typing = (e: KeyboardEvent) => ["INPUT", "TEXTAREA"].includes((e.target as HTMLElement)?.tagName);
+    const down = (e: KeyboardEvent) => { if (!typing(e)) keys.current.add(e.key.toLowerCase()); };
+    const up = (e: KeyboardEvent) => keys.current.delete(e.key.toLowerCase());
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); };
+  }, []);
+
+  useFrame((state, delta) => {
+    const g = group.current; if (!g) return;
+    const k = keys.current;
+    const f = (k.has("w") || k.has("arrowup") ? 1 : 0) - (k.has("s") || k.has("arrowdown") ? 1 : 0);
+    const r = (k.has("d") || k.has("arrowright") ? 1 : 0) - (k.has("a") || k.has("arrowleft") ? 1 : 0);
+    camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
+    right.crossVectors(fwd, new THREE.Vector3(0, 1, 0));
+    dir.set(0, 0, 0).addScaledVector(fwd, f).addScaledVector(right, r);
+    const moving = dir.lengthSq() > 0;
+    const before = g.position.clone();
+    if (moving) {
+      dir.normalize();
+      g.position.addScaledVector(dir, 4 * delta);
+      g.rotation.y = Math.atan2(dir.x, dir.z);
+    }
+    // Stand on top of the highest block under the player; walls stop movement.
+    const cx = Math.round(g.position.x), cz = Math.round(g.position.z);
+    const col = blocks.filter(b => b.x === cx && b.z === cz).map(b => b.y);
+    const top = col.length ? Math.max(...col) + 0.5 : -0.5;
+    if (top - before.y > 0.6) { g.position.x = before.x; g.position.z = before.z; }
+    const floor = (() => {
+      const bx = Math.round(g.position.x), bz = Math.round(g.position.z);
+      const ys = blocks.filter(b => b.x === bx && b.z === bz).map(b => b.y);
+      return ys.length ? Math.max(...ys) + 0.5 : -0.5;
+    })();
+    vel.current -= 20 * delta;
+    g.position.y += vel.current * delta;
+    if (g.position.y <= floor) { g.position.y = floor; vel.current = 0; if (k.has(" ")) vel.current = 7; }
+    if (legs.current) legs.current.rotation.x = moving ? Math.sin(state.clock.elapsedTime * 10) * 0.6 : 0;
+    const c = controls as unknown as { target: THREE.Vector3; update: () => void } | null;
+    if (c?.target) {
+      const delta3 = g.position.clone().add(new THREE.Vector3(0, 0.8, 0)).sub(c.target).multiplyScalar(Math.min(1, delta * 6));
+      c.target.add(delta3); camera.position.add(delta3); c.update();
+    }
+  });
+
+  return <group ref={group} position={[2, 2, 3]}>
+    <mesh raycast={() => null} position={[0, 0.95, 0]} castShadow><boxGeometry args={[0.5, 0.5, 0.5]} /><meshStandardMaterial color="#f2c9a0" /></mesh>
+    <mesh raycast={() => null} position={[0, 0.5, 0]} castShadow><boxGeometry args={[0.55, 0.65, 0.3]} /><meshStandardMaterial color="#e63946" /></mesh>
+    <mesh raycast={() => null} position={[0, 1.12, 0.13]}><boxGeometry args={[0.53, 0.2, 0.26]} /><meshStandardMaterial color="#4a2c17" /></mesh>
+    <mesh raycast={() => null} position={[-0.1, 0.97, 0.26]}><boxGeometry args={[0.07, 0.07, 0.02]} /><meshStandardMaterial color="#111" /></mesh>
+    <mesh raycast={() => null} position={[0.1, 0.97, 0.26]}><boxGeometry args={[0.07, 0.07, 0.02]} /><meshStandardMaterial color="#111" /></mesh>
+    <group ref={legs} position={[0, 0.2, 0]}>
+      <mesh raycast={() => null} position={[-0.14, -0.02, 0]} castShadow><boxGeometry args={[0.2, 0.4, 0.22]} /><meshStandardMaterial color="#264a8c" /></mesh>
+      <mesh raycast={() => null} position={[0.14, -0.02, 0]} castShadow><boxGeometry args={[0.2, 0.4, 0.22]} /><meshStandardMaterial color="#264a8c" /></mesh>
+    </group>
+  </group>;
 }
 
 export default function GameCanvas({ blocks, onBlockClick, onGroundClick, fov = 55 }: {
@@ -21,6 +92,7 @@ export default function GameCanvas({ blocks, onBlockClick, onGroundClick, fov = 
     <color attach="background" args={["#b9dcf5"]} />
     <ambientLight intensity={0.75} />
     <directionalLight position={[8, 12, 5]} intensity={1.4} castShadow />
+    <Player blocks={blocks} />
     {blocks.map(block => <Block key={block.id} block={block} onClick={onBlockClick} />)}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.51, 0]} receiveShadow
       onClick={e => { e.stopPropagation(); onGroundClick([Math.round(e.point.x), 0, Math.round(e.point.z)]); }}>
