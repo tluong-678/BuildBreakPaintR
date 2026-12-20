@@ -1,2 +1,28 @@
 # Introduce Build Break Paint ® ( made by GIT:tluong-678 YTB: duck_code-real )
 Welcome to Build, Break, Paint ®. The game made by TypeScript. Real link: https://buildbreakpaint-r.up.railway.app/
+
+# Require *:
+- Node JS 20.9 or newer
+- A supabase project
+- Google Client ID and Secret ID (if need google sign in)
+
+# Start
+# - First, set up the supabase
+  + Get the link
+  + Get the Publishable key OR Anon key
+  + Go to SQL editor and paste the code on /supabase/schema.sql then run
+  + Enable Email in Authentications ( but don't enable the " ConfirM Email " )
+  + Enable Google in Authentications:
+    + Paste the google Client ID and secret ID
+# - Continue, build and deploy
+  + Install node JS
+  + Connect to the repo
+  + Environment is in /.env.example/
+    + Delete all the example and type
+      your publishable key in the supabase anon key environment
+      your link supabase project in the supabase url environment
+      your web link in the app url environment
+  + then run
+    `npm ci`
+    `npm run build`
+    `npm run start`
