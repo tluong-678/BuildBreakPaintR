@@ -11,9 +11,12 @@ Welcome to Build, Break, Paint ®. The game made by TypeScript. Real link: https
   + Get the link
   + Get the Publishable key OR Anon key
   + Go to SQL editor and paste the code on /supabase/schema.sql then run
-  + Enable Email in Authentications ( but don't enable the " ConfirM Email " )
+  + Enable Email in Authentications >> Sign in / Providers ( but don't enable the " ConfirM Email " )
   + Enable Google in Authentications:
     + Paste the google Client ID and secret ID
+  + Go to Authentications >> URL Configuration
+    + Set the Site url to your web link (include https://)
+    + Add redirect urls: "http://localhost:3000/auth/callback/"
 # - Continue, build and deploy
   + Install node JS
   + Connect to the repo
@@ -26,3 +29,7 @@ Welcome to Build, Break, Paint ®. The game made by TypeScript. Real link: https
     `npm ci`
     `npm run build`
     `npm run start`
+Done
+# Now the introduce of the game
+- A some message to give the people!:
+  +
