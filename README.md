@@ -32,4 +32,17 @@ Welcome to Build, Break, Paint ®. The game made by TypeScript. Real link: https
 Done
 # Now the introduce of the game
 - A some message to give the people!:
-  +
+  + I was only just young (-12) in 2026, then I make this project with my I.T. dad!
+  +  This is a wip project then it may be broken.
+  +  My dad say he will give me .ap domain in 1/1/2027 so very well good luck I ready have a domain!
+  +  My dad has GitHub, he is edited my GitHub repo (this) so you can see what is my dad
+  +  Hope all you will play this game happy, I will upgrade this game forever ( I think 7 days/update until I bored)
+
+
+- Introduce! [UPDATE 1.2] -- The Start of the game
+  + In this update, we have
+    + Language: Vietnamese, English, Chinese: **WORK**
+    + For all dvce: **NO, ONLY PLAY IN PC (BC THE THEME)**
+    + Can play **WORK (UPDATE 1.0 -- First Day (BETA)**
+    + Multiplayer **WORK-UPGRADED (HAVE SOME ERR ABOUT SERVER PUBLic NAME)**
+    + 
