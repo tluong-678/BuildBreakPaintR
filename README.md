@@ -33,7 +33,7 @@ Done
 # Now the introduce of the game
 - A some message to give the people!:
   +  This is a wip project then it may be broken.
-  + .áp domain ready
+  + .ap domain ready
   +  Hope all you will play this game happy, I will upgrade this game forever ( I think 7 days/update until I bored)
 
 
@@ -43,4 +43,8 @@ Done
     + For all dvce: **NO, ONLY PLAY IN PC (BC THE THEME)**
     + Can play **WORK (UPDATE 1.0 -- First Day (BETA)**
     + Multiplayer **WORK-UPGRADED (HAVE SOME ERR ABOUT SERVER PUBLic NAME)**
-    + 
+    + Save, Load, Import, Export world, and global, and More SETTING! : **all working, but save and load and import and export in single player maybe broke**
+
+
+[UPDATE 1.3 -- Happy New Year Update]: Fix broken error, edit the theme for PC and phone. Add the Happy New year theme
+2026-1-1
