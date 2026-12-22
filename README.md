@@ -32,10 +32,8 @@ Welcome to Build, Break, Paint ®. The game made by TypeScript. Real link: https
 Done
 # Now the introduce of the game
 - A some message to give the people!:
-  + I was only just young (-12) in 2026, then I make this project with my I.T. dad!
   +  This is a wip project then it may be broken.
-  +  My dad say he will give me .ap domain in 1/1/2027 so very well good luck I ready have a domain!
-  +  My dad has GitHub, he is edited my GitHub repo (this) so you can see what is my dad
+  + .áp domain ready
   +  Hope all you will play this game happy, I will upgrade this game forever ( I think 7 days/update until I bored)
 
 
