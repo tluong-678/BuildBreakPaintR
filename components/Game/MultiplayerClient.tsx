@@ -28,6 +28,16 @@ type Vote = { id: string; kind: "save" | "load"; by: string; byName: string; nam
 type Op = { kind: "add"; block: BlockData } | { kind: "remove"; id: string } | { kind: "paint"; id: string; color: string };
 type Friendship = { id: string; friendId: string; username: string; status: string };
 type FriendPresence = { username: string; room: string };
+type PrivateMessage = {
+  id: string;
+  peerId: string;
+  peerName: string;
+  senderId: string;
+  body: string;
+  createdAt: string;
+  readAt: string | null;
+  isMine: boolean;
+};
 
 const pack = (blocks: BlockData[]) => blocks.map(b => [b.id, b.x, b.y, b.z, b.color]);
 const unpack = (rows: unknown): BlockData[] => Array.isArray(rows)
@@ -60,10 +70,19 @@ export default function MultiplayerClient() {
   const [now, setNow] = useState(Date.now());
   const [friends, setFriends] = useState<Friendship[]>([]);
   const [friendRequests, setFriendRequests] = useState<Friendship[]>([]);
+  const [outgoingRequests, setOutgoingRequests] = useState<Friendship[]>([]);
   const [friendDraft, setFriendDraft] = useState("");
   const [friendNotice, setFriendNotice] = useState("");
   const [onlineFriends, setOnlineFriends] = useState<Record<string, FriendPresence>>({});
-  const [mobilePanel, setMobilePanel] = useState<"friends" | "players" | "world" | "chat" | null>("friends");
+  const [mobilePanel, setMobilePanel] = useState<"friends" | "players" | "world" | "chat" | "inbox" | null>("friends");
+  const [privateMessages, setPrivateMessages] = useState<PrivateMessage[]>([]);
+  const [selectedFriend, setSelectedFriend] = useState<{ id: string; username: string } | null>(null);
+  const [privateDraft, setPrivateDraft] = useState("");
+  const [privateError, setPrivateError] = useState("");
+  const [privateNotification, setPrivateNotification] = useState<PrivateMessage | null>(null);
+  const privateMessagesEnd = useRef<HTMLDivElement>(null);
+  const privateFetchInitialized = useRef(false);
+  const knownPrivateMessageIds = useRef(new Set<string>());
   const [isRoomLinkCopied, setIsRoomLinkCopied] = useState(false);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const remoteRef = useRef(new Map<string, RemotePlayer>());
@@ -80,6 +99,34 @@ export default function MultiplayerClient() {
   const say = useCallback((text: string, system = false, name = "") => {
     setMessages(old => [...old, { id: crypto.randomUUID(), username: name, text, sentAt: new Date().toISOString(), system }].slice(-100));
   }, []);
+
+  const refreshPrivateMessages = useCallback(async () => {
+    if (!userId) return;
+    try {
+      const response = await fetch("/api/messages");
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || t("privateMessageError"));
+      const nextMessages = (data.messages ?? []) as PrivateMessage[];
+      if (privateFetchInitialized.current) {
+        const newIncoming = nextMessages.find(message =>
+          !message.isMine && !knownPrivateMessageIds.current.has(message.id)
+        );
+        if (newIncoming && selectedFriend?.id !== newIncoming.peerId) setPrivateNotification(newIncoming);
+      } else {
+        privateFetchInitialized.current = true;
+      }
+      knownPrivateMessageIds.current = new Set(nextMessages.map(message => message.id));
+      setPrivateMessages(nextMessages);
+      if (selectedFriend && nextMessages.some(message =>
+        message.peerId === selectedFriend.id && !message.isMine && !message.readAt
+      )) {
+        void markPrivateConversationRead(selectedFriend.id);
+      }
+      setPrivateError("");
+    } catch (error) {
+      setPrivateError(error instanceof Error ? error.message : t("privateMessageError"));
+    }
+  }, [userId, selectedFriend, t]);
 
   useEffect(() => {
     const invitedRoom = new URLSearchParams(window.location.search).get("room");
@@ -108,9 +155,10 @@ export default function MultiplayerClient() {
         if (active) {
           setFriends(data.friends ?? []);
           setFriendRequests(data.requests ?? []);
+          setOutgoingRequests(data.outgoing ?? []);
         }
-      } catch {
-        if (active) setFriendNotice(t("friendError"));
+      } catch (error) {
+        if (active) setFriendNotice(error instanceof Error ? error.message : t("friendError"));
       }
     };
     void refresh();
@@ -141,8 +189,15 @@ export default function MultiplayerClient() {
     });
     return () => { void supabase.removeChannel(channel); };
   }, [userId, username, room]);
+  useEffect(() => {
+    if (!userId) return;
+    void refreshPrivateMessages();
+    const timer = window.setInterval(() => { void refreshPrivateMessages(); }, 4000);
+    return () => window.clearInterval(timer);
+  }, [userId, refreshPrivateMessages]);
   useEffect(() => { setSaves(readSaves(room)); }, [room]);
   useEffect(() => { chatEnd.current?.scrollIntoView({ block: "end" }); }, [messages]);
+  useEffect(() => { privateMessagesEnd.current?.scrollIntoView({ block: "end" }); }, [privateMessages, selectedFriend]);
   useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 500); return () => window.clearInterval(t); }, []);
 
   const send = useCallback((event: string, payload: unknown) => {
@@ -175,23 +230,76 @@ export default function MultiplayerClient() {
     if (!response.ok) throw new Error(data.error || "Could not load friends.");
     setFriends(data.friends ?? []);
     setFriendRequests(data.requests ?? []);
+    setOutgoingRequests(data.outgoing ?? []);
   }
 
-  async function sendFriendRequest() {
+  async function markPrivateConversationRead(friendId: string) {
+    try {
+      const response = await fetch("/api/messages", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ friendId })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || t("privateMessageError"));
+      setPrivateMessages(old => old.map(message =>
+        message.peerId === friendId && !message.isMine && !message.readAt
+          ? { ...message, readAt: new Date().toISOString() }
+          : message
+      ));
+    } catch (error) {
+      setPrivateError(error instanceof Error ? error.message : t("privateMessageError"));
+    }
+  }
+
+  function openPrivateChat(friendId: string, friendName: string) {
+    setSelectedFriend({ id: friendId, username: friendName });
+    setMobilePanel("inbox");
+    setPrivateNotification(null);
+    void markPrivateConversationRead(friendId);
+  }
+
+  async function sendPrivateMessage() {
+    if (!selectedFriend || !privateDraft.trim()) return;
+    const text = privateDraft.trim();
+    try {
+      const response = await fetch("/api/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ friendId: selectedFriend.id, text })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || t("privateMessageError"));
+      setPrivateDraft("");
+      setPrivateError("");
+      await refreshPrivateMessages();
+    } catch (error) {
+      setPrivateError(error instanceof Error ? error.message : t("privateMessageError"));
+    }
+  }
+
+  async function sendFriendRequestFor(username: string) {
     if (!userId) { setFriendNotice(t("friendsLogin")); return; }
     try {
       const response = await fetch("/api/friends", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: friendDraft })
+        body: JSON.stringify({ username })
       });
       if (!response.ok) {
-        setFriendNotice(response.status === 404 ? t("friendNotFound") : response.status === 409 ? t("friendError") : t("friendError"));
+        const data = await response.json();
+        setFriendNotice(data.error || t("friendError"));
         return;
       }
       setFriendDraft("");
       setFriendNotice(t("friendAdded"));
       await refreshFriends();
-    } catch { setFriendNotice(t("friendError")); }
+    } catch (error) {
+      setFriendNotice(error instanceof Error ? error.message : t("friendError"));
+    }
+  }
+
+  async function sendFriendRequest() {
+    await sendFriendRequestFor(friendDraft);
   }
 
   async function updateFriendship(friendshipId: string, action: "accept" | "remove") {
@@ -201,10 +309,16 @@ export default function MultiplayerClient() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(action === "accept" ? { action, friendshipId } : { friendshipId })
       });
-      if (!response.ok) { setFriendNotice(t("friendError")); return; }
+      if (!response.ok) {
+        const data = await response.json();
+        setFriendNotice(data.error || t("friendError"));
+        return;
+      }
       setFriendNotice(t(action === "accept" ? "friendAccepted" : "friendRemoved"));
       await refreshFriends();
-    } catch { setFriendNotice(t("friendError")); }
+    } catch (error) {
+      setFriendNotice(error instanceof Error ? error.message : t("friendError"));
+    }
   }
 
   const applyOp = useCallback((op: Op) => {
@@ -352,6 +466,7 @@ export default function MultiplayerClient() {
     evaluate(yes ? { ...v, yes: [...v.yes, myId.current] } : { ...v, no: [...v.no, myId.current] });
   }
   const voted = vote && (vote.yes.includes(myId.current) || vote.no.includes(myId.current));
+  const unreadPrivateCount = privateMessages.filter(message => !message.isMine && !message.readAt).length;
 
   const isMobile = mode === "mobile";
   const showPanel = (panel: typeof mobilePanel) => !isMobile || mobilePanel === panel;
@@ -375,9 +490,10 @@ export default function MultiplayerClient() {
         {friends.map(friend => {
           const presence = onlineFriends[friend.friendId];
           return <div className={styles.friendRow} key={friend.id}>
-            <span><b>{friend.username}</b><small>{presence ? `${t("online")} · ${t("friendInRoom")}: ${presence.room}` : t("offline")}</small></span>
+              <span><b>{friend.username}</b><small>{t("friendTag")} · {presence ? `${t("online")} · ${t("friendInRoom")}: ${presence.room}` : t("offline")}</small></span>
             <div className={styles.actionsRow}>
               {presence && <button className={styles.panelBtn} onClick={() => requestRoom(presence.room)}>{t("joinFriend")}</button>}
+                <button className={styles.panelBtn} onClick={() => openPrivateChat(friend.friendId, friend.username)}>{t("chatPrivately")}</button>
               <button className={styles.panelBtn} onClick={() => void updateFriendship(friend.id, "remove")}>{t("removeFriend")}</button>
             </div>
           </div>;
@@ -390,6 +506,10 @@ export default function MultiplayerClient() {
           <button className={styles.panelBtn} onClick={() => void updateFriendship(request.id, "accept")}>{t("accept")}</button>
           <button className={styles.panelBtn} onClick={() => void updateFriendship(request.id, "remove")}>{t("decline")}</button>
         </div>
+      </div>)}
+      {outgoingRequests.map(request => <div className={styles.friendRow} key={request.id}>
+        <span><b>{request.username}</b><small>{t("requestSent")}</small></span>
+        <button className={styles.panelBtn} onClick={() => void updateFriendship(request.id, "remove")}>{t("decline")}</button>
       </div>)}
     </>}
   </div>;
@@ -413,9 +533,9 @@ export default function MultiplayerClient() {
         </nav>
       </div>
       {isMobile && <nav className={styles.mobileTabs} aria-label="Multiplayer panels">
-        {(["friends", "players", "world", "chat"] as const).map(panel => <button key={panel}
+        {(["friends", "players", "world", "chat", "inbox"] as const).map(panel => <button key={panel}
           className={mobilePanel === panel ? styles.active : ""}
-          onClick={() => setMobilePanel(old => old === panel ? null : panel)}>{panel === "world" ? t("worldVote") : t(panel)}</button>)}
+          onClick={() => setMobilePanel(old => old === panel ? null : panel)}>{panel === "world" ? t("worldVote") : panel === "inbox" ? `${t("inbox")}${unreadPrivateCount ? ` (${unreadPrivateCount})` : ""}` : t(panel)}</button>)}
       </nav>}
       <aside className={`${styles.mpSide} ${isMobile && mobilePanel ? styles.mpSideOpen : ""}`}>
         {showPanel("friends") && <>
@@ -432,7 +552,17 @@ export default function MultiplayerClient() {
         </>}
         {showPanel("players") && <div className={styles.mpBlock}>
           <h3>{t("players")} ({players.length})</h3>
-          <div className={styles.players}>{players.map(p => <span className={styles.chip} key={p.id}><i style={{ background: p.color }} />{p.username}{p.id === myId.current ? ` (${t("you")})` : ""}</span>)}</div>
+          <div className={styles.players}>{players.map(p => {
+            const existingFriend = friends.some(friend => friend.username.toLowerCase() === p.username.toLowerCase());
+            const requestPending = outgoingRequests.some(friend => friend.username.toLowerCase() === p.username.toLowerCase());
+            return <span className={styles.playerRow} key={p.id}>
+              <span className={styles.chip}><i style={{ background: p.color }} />{p.username}{p.id === myId.current ? ` (${t("you")})` : ""}</span>
+              {existingFriend && <small>{t("friendTag")}</small>}
+              {requestPending && <small>{t("requestSent")}</small>}
+              {p.id !== myId.current && userId && !existingFriend && !requestPending &&
+                <button className={styles.panelBtn} onClick={() => void sendFriendRequestFor(p.username)}>{t("addFriend")}</button>}
+            </span>;
+          })}</div>
         </div>}
         {showPanel("world") && <>
           <div className={styles.mpBlock}>
@@ -466,7 +596,51 @@ export default function MultiplayerClient() {
             <button onClick={chat}>{t("send")}</button>
           </div>
         </div>}
+        {showPanel("inbox") && <div className={styles.privateInbox}>
+          <h3>{t("inbox")}{unreadPrivateCount ? ` · ${unreadPrivateCount}` : ""}</h3>
+          {privateError && <p className={styles.friendNotice} role="alert">{privateError}</p>}
+          {(() => {
+            const conversations = new Map<string, PrivateMessage>();
+            for (const message of privateMessages) conversations.set(message.peerId, message);
+            return <>
+              <div className={styles.inboxList}>
+                {conversations.size === 0 && <p>{t("inboxEmpty")}</p>}
+                {[...conversations.values()].reverse().map(message => {
+                  const unread = privateMessages.filter(item => item.peerId === message.peerId && !item.isMine && !item.readAt).length;
+                  return <button key={message.peerId}
+                    className={`${styles.conversationRow} ${selectedFriend?.id === message.peerId ? styles.conversationActive : ""}`}
+                    onClick={() => openPrivateChat(message.peerId, message.peerName)}>
+                    <b>{message.peerName}{unread ? ` · ${unread}` : ""}</b>
+                    <span>{message.isMine ? `${t("you")}: ` : ""}{message.body}</span>
+                  </button>;
+                })}
+              </div>
+              {selectedFriend && <>
+                <h3>{selectedFriend.username}</h3>
+                <div className={styles.privateMessages}>
+                  {privateMessages.filter(message => message.peerId === selectedFriend.id).map(message =>
+                    <p className={message.isMine ? styles.ownMessage : styles.incomingMessage} key={message.id}>
+                      <b>{message.isMine ? t("you") : message.peerName}:</b> {message.body}
+                    </p>
+                  )}
+                  <div ref={privateMessagesEnd} />
+                </div>
+                <div className={styles.chatInput}>
+                  <input value={privateDraft} maxLength={1000} onChange={event => setPrivateDraft(event.target.value)}
+                    onKeyDown={event => { if (event.key === "Enter") void sendPrivateMessage(); }}
+                    placeholder={t("privateMessagePlaceholder")} aria-label={t("privateMessagePlaceholder")} />
+                  <button onClick={() => void sendPrivateMessage()}>{t("send")}</button>
+                </div>
+              </>}
+            </>;
+          })()}
+        </div>}
       </aside>
     </div>
+    {privateNotification && <button className={styles.privateToast} onClick={() => openPrivateChat(privateNotification.peerId, privateNotification.peerName)}>
+      <b>{t("newPrivateMessage")} {privateNotification.peerName}</b>
+      <span>{privateNotification.body}</span>
+      <span>{t("inbox")}</span>
+    </button>}
   </main>;
 }

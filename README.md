@@ -11,7 +11,7 @@ Welcome to Build, Break, Paint ®. The game made by TypeScript. Real link: https
   + Get the link
   + Get the Publishable key OR Anon key
   + Go to SQL editor and paste the code on /supabase/schema.sql then run
-  + Re-run this schema after updating the game to enable profiles and friend requests
+  + Re-run this schema after updating the game to enable profiles, friend requests, and private messages
   + Enable Email in Authentications >> Sign in / Providers ( but don't enable the " ConfirM Email " )
   + Enable Google in Authentications:
     + Paste the google Client ID and secret ID
@@ -31,7 +31,7 @@ Welcome to Build, Break, Paint ®. The game made by TypeScript. Real link: https
     `npm run build`
     `npm run start`
 Done
-In Multiplayer, use the Friends panel to add friends by username, accept requests, and join an online friend's room. Room links include the room name so friends can join the same room. PC/Mobile mode can be changed from the title screen or in-game.
+In Multiplayer, use the Friends panel to add friends by username, accept requests, and join an online friend's room. Room links include the room name so friends can join the same room. Private chats are available from friend cards and have an inbox with unread indicators and on-screen notifications while playing multiplayer. PC/Mobile mode can be changed from the title screen or in-game.
 # Now the introduce of the game
 - A some message to give the people!:
   +  This is a wip project then it may be broken.

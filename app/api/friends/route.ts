@@ -76,13 +76,21 @@ export async function POST(request: Request) {
     .or(`and(requester_id.eq.${auth.user.id},addressee_id.eq.${target.id}),and(requester_id.eq.${target.id},addressee_id.eq.${auth.user.id})`)
     .maybeSingle();
   if (existingError) return NextResponse.json({ error: existingError.message }, { status: 500 });
-  if (existing) return NextResponse.json({ error: "A friend request or friendship already exists." }, { status: 409 });
+  if (existing) {
+    if (existing.status === "pending") {
+      return NextResponse.json({ error: "A friend request already exists." }, { status: 409 });
+    }
+    return NextResponse.json({ error: "You are already friends." }, { status: 409 });
+  }
 
   const { error } = await supabase.from("friendships").insert({
     requester_id: auth.user.id,
     addressee_id: target.id,
     status: "pending"
   });
+  if (error?.code === "23505") {
+    return NextResponse.json({ error: "A friend request or friendship already exists." }, { status: 409 });
+  }
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ success: true });
 }

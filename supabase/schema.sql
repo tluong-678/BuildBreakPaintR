@@ -76,11 +76,22 @@ create table if not exists public.friendships (
 );
 
 create index if not exists friendships_addressee_status_idx on public.friendships(addressee_id, status);
+delete from public.friendships duplicate
+using (
+  select id, row_number() over (
+    partition by least(requester_id, addressee_id), greatest(requester_id, addressee_id)
+    order by (status = 'accepted') desc, created_at asc, id
+  ) as duplicate_rank
+  from public.friendships
+) ranked
+where duplicate.id = ranked.id and ranked.duplicate_rank > 1;
 create unique index if not exists friendships_unique_unordered_pair_idx
   on public.friendships(least(requester_id, addressee_id), greatest(requester_id, addressee_id));
 alter table public.friendships enable row level security;
+grant select, insert, delete on public.friendships to authenticated;
 revoke update on public.friendships from authenticated;
 grant update (status) on public.friendships to authenticated;
+grant select on public.profiles to authenticated;
 
 drop policy if exists "Users can view their friendships" on public.friendships;
 create policy "Users can view their friendships" on public.friendships
@@ -98,3 +109,51 @@ with check (auth.uid() = addressee_id and status = 'accepted');
 drop policy if exists "Users can remove their friendships" on public.friendships;
 create policy "Users can remove their friendships" on public.friendships
 for delete to authenticated using (auth.uid() = requester_id or auth.uid() = addressee_id);
+
+create table if not exists public.private_messages (
+  id uuid primary key default gen_random_uuid(),
+  sender_id uuid not null references auth.users(id) on delete cascade,
+  recipient_id uuid not null references auth.users(id) on delete cascade,
+  body text not null check (char_length(body) between 1 and 1000),
+  created_at timestamptz not null default now(),
+  read_at timestamptz,
+  constraint private_messages_not_self check (sender_id <> recipient_id)
+);
+
+create index if not exists private_messages_sender_created_idx on public.private_messages(sender_id, created_at desc);
+create index if not exists private_messages_recipient_created_idx on public.private_messages(recipient_id, created_at desc);
+alter table public.private_messages enable row level security;
+grant select, insert on public.private_messages to authenticated;
+revoke update on public.private_messages from authenticated;
+grant update (read_at) on public.private_messages to authenticated;
+
+drop policy if exists "Friends can read private messages" on public.private_messages;
+create policy "Friends can read private messages" on public.private_messages
+for select to authenticated using (
+  (auth.uid() = sender_id or auth.uid() = recipient_id)
+  and exists (
+    select 1 from public.friendships f
+    where f.status = 'accepted'
+      and ((f.requester_id = sender_id and f.addressee_id = recipient_id)
+        or (f.requester_id = recipient_id and f.addressee_id = sender_id))
+  )
+);
+
+drop policy if exists "Friends can send private messages" on public.private_messages;
+create policy "Friends can send private messages" on public.private_messages
+for insert to authenticated with check (
+  auth.uid() = sender_id
+  and exists (
+    select 1 from public.friendships f
+    where f.status = 'accepted'
+      and ((f.requester_id = sender_id and f.addressee_id = recipient_id)
+        or (f.requester_id = recipient_id and f.addressee_id = sender_id))
+  )
+);
+
+drop policy if exists "Recipients can mark messages read" on public.private_messages;
+create policy "Recipients can mark messages read" on public.private_messages
+for update to authenticated using (auth.uid() = recipient_id)
+with check (auth.uid() = recipient_id);
+
+notify pgrst, 'reload schema';

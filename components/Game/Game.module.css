@@ -82,3 +82,21 @@
 .mobile .friendRow{align-items:flex-start;flex-direction:column}
 .mobile .friendRow .actionsRow{width:100%}
 .mobile .friendRow .actionsRow button{flex:1}
+.friendRow .actionsRow button{font-size:9px;padding:8px}
+.playerRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.privateInbox{display:flex;flex-direction:column;gap:8px;padding:10px 12px;min-height:0;flex:1;overflow:auto}
+.privateInbox h3{margin:0;color:var(--accent);font-size:11px}
+.inboxList{display:grid;gap:6px;max-height:180px;overflow:auto}
+.conversationRow{display:flex;flex-direction:column;gap:4px;text-align:left;background:#120b26;border:3px solid var(--edge);padding:8px;min-width:0}
+.conversationRow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.conversationActive{border-color:var(--accent)}
+.privateMessages{display:flex;flex-direction:column;gap:6px;min-height:80px;max-height:230px;overflow:auto;background:#120b26;border:4px solid var(--edge);padding:8px}
+.privateMessages p{margin:0;padding:6px;overflow-wrap:anywhere}
+.ownMessage{align-self:flex-end;background:var(--panel2);max-width:90%}
+.incomingMessage{align-self:flex-start;background:#2b1f4a;max-width:90%}
+.privateToast{position:fixed;right:16px;top:76px;z-index:20;display:flex;flex-direction:column;gap:6px;width:min(360px,calc(100vw - 32px));padding:14px;text-align:left;background:var(--panel);color:var(--text);border:4px solid var(--accent);box-shadow:0 6px 24px #000b}
+.privateToast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mobile .privateInbox{max-height:100%;padding:8px}
+.mobile .privateMessages{max-height:180px}
+.mobile .friendRow .actionsRow button{font-size:8px;padding:7px 5px}
+.mobile .mobileTabs button{font-size:8px}

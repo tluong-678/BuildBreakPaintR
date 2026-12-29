@@ -22,3 +22,10 @@
 - Normalized room IDs and added URL-based room invites and visible room names.
 - Added Supabase profile and friendship tables; rerun supabase/schema.sql to enable friends.
 - Ok
+
+[UPDATE 1.3 Beta 2]
+- Fixed friend request errors by showing actionable API failures and granting the required Supabase table permissions.
+- Friends can be added by username even when they are offline or not in the current room.
+- Friend cards now show Friend and online/offline status; Join appears only while they are playing multiplayer.
+- Added private friend chat, a persistent inbox, unread counts, and on-screen notifications while playing.
+- Run supabase/schema.sql again to create private message storage and policies.

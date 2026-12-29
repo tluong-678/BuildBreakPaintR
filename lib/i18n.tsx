@@ -42,6 +42,10 @@ const en = {
   online: "Online", offline: "Offline", joinFriend: "Join room", friendInRoom: "Room",
   worldVote: "World · vote needed", voteSave: "Vote save", voteLoad: "Vote load", noRoomSaves: "No saves in this room yet.",
   chat: "Chat", chatPlaceholder: "Say something…", send: "Send", you: "you",
+  friendTag: "Friend", chatPrivately: "Chat privately", inbox: "Inbox", inboxEmpty: "No private messages yet.",
+  privateMessagePlaceholder: "Message your friend…", privateMessageError: "Could not load private messages.",
+  newPrivateMessage: "New message from", unreadMessages: "Unread messages",
+  requestSent: "Request sent",
 };
 type Dict = typeof en;
 export type TKey = keyof Dict;
@@ -84,6 +88,10 @@ const vi: Dict = {
   online: "Đang hoạt động", offline: "Ngoại tuyến", joinFriend: "Vào phòng", friendInRoom: "Phòng",
   worldVote: "Thế giới · cần bỏ phiếu", voteSave: "Bỏ phiếu lưu", voteLoad: "Bỏ phiếu tải", noRoomSaves: "Chưa có bản lưu trong phòng này.",
   chat: "Trò chuyện", chatPlaceholder: "Nhập tin nhắn…", send: "Gửi", you: "bạn",
+  friendTag: "Bạn bè", chatPrivately: "Nhắn tin riêng", inbox: "Hộp thư", inboxEmpty: "Chưa có tin nhắn riêng.",
+  privateMessagePlaceholder: "Nhắn tin cho bạn bè…", privateMessageError: "Không tải được tin nhắn riêng.",
+  newPrivateMessage: "Tin nhắn mới từ", unreadMessages: "Tin nhắn chưa đọc",
+  requestSent: "Đã gửi lời mời",
 };
 
 const zh: Dict = {
@@ -124,6 +132,10 @@ const zh: Dict = {
   online: "在线", offline: "离线", joinFriend: "加入房间", friendInRoom: "房间",
   worldVote: "世界 · 需要投票", voteSave: "投票保存", voteLoad: "投票读取", noRoomSaves: "此房间暂无存档。",
   chat: "聊天", chatPlaceholder: "输入消息…", send: "发送", you: "你",
+  friendTag: "好友", chatPrivately: "私聊", inbox: "收件箱", inboxEmpty: "暂无私信。",
+  privateMessagePlaceholder: "给好友发消息…", privateMessageError: "无法加载私信。",
+  newPrivateMessage: "收到新消息：", unreadMessages: "未读消息",
+  requestSent: "请求已发送",
 };
 
 const dict: Record<Lang, Dict> = { en, vi, zh };
