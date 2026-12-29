@@ -32,6 +32,16 @@ const en = {
   resetConfirm: "Reset this world?", noBackup: "No device backup found.",
   badBackup: "Device backup is invalid.", backupLoaded: "Device backup loaded",
   badWorld: "Invalid world file or block limit exceeded.", badBlocks: "World file contains invalid blocks.",
+  pcMode: "PC mode", mobileMode: "Mobile mode",
+  room: "Room", joinRoom: "Join room", copyRoom: "Copy invite link", roomCopied: "Room link copied",
+  players: "Players", friends: "Friends", addFriend: "Add friend", friendName: "Username",
+  sendRequest: "Send request", friendRequests: "Friend requests", accept: "Accept", decline: "Decline",
+  removeFriend: "Remove", noFriends: "No friends yet.", noRequests: "No friend requests.",
+  friendsLogin: "Sign in to use friends.", friendAdded: "Friend request sent.", friendAccepted: "Friend added.",
+  friendRemoved: "Friend removed.", friendNotFound: "User not found.", friendError: "Could not update friends.",
+  online: "Online", offline: "Offline", joinFriend: "Join room", friendInRoom: "Room",
+  worldVote: "World · vote needed", voteSave: "Vote save", voteLoad: "Vote load", noRoomSaves: "No saves in this room yet.",
+  chat: "Chat", chatPlaceholder: "Say something…", send: "Send", you: "you",
 };
 type Dict = typeof en;
 export type TKey = keyof Dict;
@@ -64,6 +74,16 @@ const vi: Dict = {
   resetConfirm: "Đặt lại thế giới này?", noBackup: "Không tìm thấy bản sao lưu trên máy.",
   badBackup: "Bản sao lưu không hợp lệ.", backupLoaded: "Đã tải bản sao lưu trên máy",
   badWorld: "Tệp thế giới không hợp lệ hoặc vượt giới hạn khối.", badBlocks: "Tệp thế giới chứa khối không hợp lệ.",
+  pcMode: "Chế độ PC", mobileMode: "Chế độ di động",
+  room: "Phòng", joinRoom: "Vào phòng", copyRoom: "Sao chép liên kết mời", roomCopied: "Đã sao chép liên kết phòng",
+  players: "Người chơi", friends: "Bạn bè", addFriend: "Thêm bạn", friendName: "Tên người dùng",
+  sendRequest: "Gửi lời mời", friendRequests: "Lời mời kết bạn", accept: "Chấp nhận", decline: "Từ chối",
+  removeFriend: "Xóa", noFriends: "Chưa có bạn bè.", noRequests: "Không có lời mời kết bạn.",
+  friendsLogin: "Đăng nhập để sử dụng bạn bè.", friendAdded: "Đã gửi lời mời kết bạn.", friendAccepted: "Đã thêm bạn.",
+  friendRemoved: "Đã xóa bạn.", friendNotFound: "Không tìm thấy người dùng.", friendError: "Không thể cập nhật bạn bè.",
+  online: "Đang hoạt động", offline: "Ngoại tuyến", joinFriend: "Vào phòng", friendInRoom: "Phòng",
+  worldVote: "Thế giới · cần bỏ phiếu", voteSave: "Bỏ phiếu lưu", voteLoad: "Bỏ phiếu tải", noRoomSaves: "Chưa có bản lưu trong phòng này.",
+  chat: "Trò chuyện", chatPlaceholder: "Nhập tin nhắn…", send: "Gửi", you: "bạn",
 };
 
 const zh: Dict = {
@@ -94,6 +114,16 @@ const zh: Dict = {
   resetConfirm: "重置这个世界?", noBackup: "未找到本机备份。",
   badBackup: "本机备份无效。", backupLoaded: "已读取本机备份",
   badWorld: "世界文件无效或超过方块上限。", badBlocks: "世界文件包含无效方块。",
+  pcMode: "电脑模式", mobileMode: "移动模式",
+  room: "房间", joinRoom: "加入房间", copyRoom: "复制邀请链接", roomCopied: "房间链接已复制",
+  players: "玩家", friends: "好友", addFriend: "添加好友", friendName: "用户名",
+  sendRequest: "发送请求", friendRequests: "好友请求", accept: "接受", decline: "拒绝",
+  removeFriend: "移除", noFriends: "还没有好友。", noRequests: "没有好友请求。",
+  friendsLogin: "登录后即可使用好友功能。", friendAdded: "好友请求已发送。", friendAccepted: "已添加好友。",
+  friendRemoved: "已删除好友。", friendNotFound: "找不到该用户。", friendError: "无法更新好友。",
+  online: "在线", offline: "离线", joinFriend: "加入房间", friendInRoom: "房间",
+  worldVote: "世界 · 需要投票", voteSave: "投票保存", voteLoad: "投票读取", noRoomSaves: "此房间暂无存档。",
+  chat: "聊天", chatPlaceholder: "输入消息…", send: "发送", you: "你",
 };
 
 const dict: Record<Lang, Dict> = { en, vi, zh };

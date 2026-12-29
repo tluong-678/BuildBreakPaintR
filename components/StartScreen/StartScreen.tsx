@@ -2,11 +2,13 @@
 import { useEffect, useState } from "react";
 import styles from "./StartScreen.module.css";
 import { LANGS, useLang, type Lang } from "../../lib/i18n";
+import { useUiMode } from "../../lib/ui-mode";
 
 type Mode = "login" | "register";
 
 export default function StartScreen() {
   const { lang, setLang, t } = useLang();
+  const { mode: uiMode, setMode: setUiMode } = useUiMode();
   const [mode, setMode] = useState<Mode | null>(null);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -43,7 +45,7 @@ export default function StartScreen() {
   const shownError = error || (authErr ? t("googleErr") : "");
 
   return <main className={styles.screen}>
-    <header className={styles.header}><div className={styles.logo}><img src="/logo.svg" alt="" />BBP</div><div className={styles.headerRight}>{user ? <><span>{t("hi")} {user.username}</span><button onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); setUser(null); }}>{t("logout")}</button></> : <button onClick={() => setMode("login")}>{t("login")}</button>}<select aria-label={t("language")} value={lang} onChange={e => setLang(e.target.value as Lang)}>{LANGS.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}</select></div></header>
+    <header className={styles.header}><div className={styles.logo}><img src="/logo.svg" alt="" />BBP</div><div className={styles.headerRight}>{user ? <><span>{t("hi")} {user.username}</span><button onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); setUser(null); }}>{t("logout")}</button></> : <button onClick={() => setMode("login")}>{t("login")}</button>}<button onClick={() => setUiMode(uiMode === "pc" ? "mobile" : "pc")}>{uiMode === "pc" ? t("mobileMode") : t("pcMode")}</button><select aria-label={t("language")} value={lang} onChange={e => setLang(e.target.value as Lang)}>{LANGS.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}</select></div></header>
     <section className={styles.hero}>
       <div className={styles.copy}><p className={styles.eyebrow}>{t("eyebrow")}</p><h1>Build, Break,<br/><span>Paint!</span></h1><p className={styles.description}>{t("desc")}</p>
         <div className={styles.actions}><button className={styles.primary} onClick={() => user ? window.location.assign("/game") : setMode("login")}>{t("play")}</button><button className={styles.secondary} onClick={() => user ? window.location.assign("/multiplayer") : setMode("login")}>{t("multiplayer")}</button></div>

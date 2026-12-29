@@ -6,11 +6,15 @@ import { createBrowserSupabase } from "@/lib/supabase/client";
 import type { RemotePlayer } from "./GameCanvas";
 import type { BlockData, Tool, WorldData } from "./types";
 import styles from "./Game.module.css";
+import { useLang } from "../../lib/i18n";
+import { useUiMode } from "../../lib/ui-mode";
+import MobileControls from "./MobileControls";
 
 const GameCanvas = dynamic(() => import("./GameCanvas"), { ssr: false });
 
 const MAX_BLOCKS = 2000;
 const VOTE_SECONDS = 30;
+const DEFAULT_ROOM = "public-lobby";
 const COLORS = ["#e63946", "#2a9d8f", "#e9c46a", "#8d5cf6", "#f4a261", "#3a86ff", "#ff6bd6", "#6fd36b"];
 const starterBlocks: BlockData[] = [
   { id: "starter-1", x: 0, y: 0, z: 0, color: "#e9a23b" },
@@ -22,6 +26,8 @@ type ChatMessage = { id: string; username: string; text: string; sentAt: string;
 type RoomSave = { id: string; name: string; at: string; by: string; world: WorldData };
 type Vote = { id: string; kind: "save" | "load"; by: string; byName: string; name: string; world: WorldData; yes: string[]; no: string[]; deadline: number };
 type Op = { kind: "add"; block: BlockData } | { kind: "remove"; id: string } | { kind: "paint"; id: string; color: string };
+type Friendship = { id: string; friendId: string; username: string; status: string };
+type FriendPresence = { username: string; room: string };
 
 const pack = (blocks: BlockData[]) => blocks.map(b => [b.id, b.x, b.y, b.z, b.color]);
 const unpack = (rows: unknown): BlockData[] => Array.isArray(rows)
@@ -29,13 +35,17 @@ const unpack = (rows: unknown): BlockData[] => Array.isArray(rows)
   : [];
 const slotKey = (room: string) => `bbp-room-saves:${room}`;
 const readSaves = (room: string): RoomSave[] => { try { return JSON.parse(localStorage.getItem(slotKey(room)) || "[]"); } catch { return []; } };
+const normalizeRoom = (value: string) => value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 32) || DEFAULT_ROOM;
 
 export default function MultiplayerClient() {
+  const { t } = useLang();
+  const { mode, setMode } = useUiMode();
   const myId = useRef("");
   if (!myId.current) myId.current = typeof crypto !== "undefined" ? crypto.randomUUID() : String(Math.random());
   const [username, setUsername] = useState("Player");
-  const [room, setRoom] = useState("public-lobby");
-  const [roomDraft, setRoomDraft] = useState("public-lobby");
+  const [userId, setUserId] = useState<string | null>(null);
+  const [room, setRoom] = useState(DEFAULT_ROOM);
+  const [roomDraft, setRoomDraft] = useState(DEFAULT_ROOM);
   const [blocks, setBlocks] = useState<BlockData[]>(starterBlocks);
   const [tool, setTool] = useState<Tool>("build");
   const [paint, setPaint] = useState("#ff4d6d");
@@ -48,6 +58,13 @@ export default function MultiplayerClient() {
   const [saves, setSaves] = useState<RoomSave[]>([]);
   const [showLoad, setShowLoad] = useState(false);
   const [now, setNow] = useState(Date.now());
+  const [friends, setFriends] = useState<Friendship[]>([]);
+  const [friendRequests, setFriendRequests] = useState<Friendship[]>([]);
+  const [friendDraft, setFriendDraft] = useState("");
+  const [friendNotice, setFriendNotice] = useState("");
+  const [onlineFriends, setOnlineFriends] = useState<Record<string, FriendPresence>>({});
+  const [mobilePanel, setMobilePanel] = useState<"friends" | "players" | "world" | "chat" | null>("friends");
+  const [isRoomLinkCopied, setIsRoomLinkCopied] = useState(false);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const remoteRef = useRef(new Map<string, RemotePlayer>());
   const blocksRef = useRef(blocks);
@@ -65,10 +82,65 @@ export default function MultiplayerClient() {
   }, []);
 
   useEffect(() => {
+    const invitedRoom = new URLSearchParams(window.location.search).get("room");
+    if (invitedRoom) {
+      const nextRoom = normalizeRoom(invitedRoom);
+      setRoom(nextRoom);
+      setRoomDraft(nextRoom);
+    }
+  }, []);
+  useEffect(() => {
     fetch("/api/auth/session").then(r => r.json()).then(d => {
-      if (d.user) setUsername(d.user.username || d.user.email?.split("@")[0] || "Player");
+      if (d.user) {
+        setUsername(d.user.username || d.user.email?.split("@")[0] || "Player");
+        setUserId(d.user.id);
+      }
     }).catch(() => {});
   }, []);
+  useEffect(() => {
+    if (!userId) return;
+    let active = true;
+    const refresh = async () => {
+      try {
+        const response = await fetch("/api/friends");
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not load friends.");
+        if (active) {
+          setFriends(data.friends ?? []);
+          setFriendRequests(data.requests ?? []);
+        }
+      } catch {
+        if (active) setFriendNotice(t("friendError"));
+      }
+    };
+    void refresh();
+    return () => { active = false; };
+  }, [userId, t]);
+  useEffect(() => {
+    if (!userId) { setOnlineFriends({}); return; }
+    let supabase;
+    try { supabase = createBrowserSupabase(); }
+    catch { return; }
+    const channel = supabase.channel("bbp-online", {
+      config: { presence: { key: userId } }
+    });
+    const updatePresence = () => {
+      const state = channel.presenceState<FriendPresence>();
+      const online: Record<string, FriendPresence> = {};
+      for (const [id, presence] of Object.entries(state)) {
+        if (id !== userId && presence[0]) online[id] = presence[0];
+      }
+      setOnlineFriends(online);
+    };
+    channel.on("presence", { event: "sync" }, updatePresence);
+    channel.subscribe(async status => {
+      if (status === "SUBSCRIBED") {
+        await channel.track({ username, room });
+        updatePresence();
+      }
+    });
+    return () => { void supabase.removeChannel(channel); };
+  }, [userId, username, room]);
   useEffect(() => { setSaves(readSaves(room)); }, [room]);
   useEffect(() => { chatEnd.current?.scrollIntoView({ block: "end" }); }, [messages]);
   useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 500); return () => window.clearInterval(t); }, []);
@@ -76,6 +148,64 @@ export default function MultiplayerClient() {
   const send = useCallback((event: string, payload: unknown) => {
     void channelRef.current?.send({ type: "broadcast", event, payload });
   }, []);
+
+  function joinRoom(value: string) {
+    const nextRoom = normalizeRoom(value);
+    setRoom(nextRoom);
+    setRoomDraft(nextRoom);
+    const url = new URL(window.location.href);
+    if (nextRoom === DEFAULT_ROOM) url.searchParams.delete("room");
+    else url.searchParams.set("room", nextRoom);
+    window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+  }
+
+  async function copyRoomLink() {
+    const url = new URL(window.location.href);
+    url.searchParams.set("room", room);
+    try {
+      await navigator.clipboard.writeText(url.toString());
+      setIsRoomLinkCopied(true);
+      window.setTimeout(() => setIsRoomLinkCopied(false), 2000);
+    } catch { setFriendNotice(t("friendError")); }
+  }
+
+  async function refreshFriends() {
+    const response = await fetch("/api/friends");
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Could not load friends.");
+    setFriends(data.friends ?? []);
+    setFriendRequests(data.requests ?? []);
+  }
+
+  async function sendFriendRequest() {
+    if (!userId) { setFriendNotice(t("friendsLogin")); return; }
+    try {
+      const response = await fetch("/api/friends", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: friendDraft })
+      });
+      if (!response.ok) {
+        setFriendNotice(response.status === 404 ? t("friendNotFound") : response.status === 409 ? t("friendError") : t("friendError"));
+        return;
+      }
+      setFriendDraft("");
+      setFriendNotice(t("friendAdded"));
+      await refreshFriends();
+    } catch { setFriendNotice(t("friendError")); }
+  }
+
+  async function updateFriendship(friendshipId: string, action: "accept" | "remove") {
+    try {
+      const response = await fetch("/api/friends", {
+        method: action === "accept" ? "POST" : "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(action === "accept" ? { action, friendshipId } : { friendshipId })
+      });
+      if (!response.ok) { setFriendNotice(t("friendError")); return; }
+      setFriendNotice(t(action === "accept" ? "friendAccepted" : "friendRemoved"));
+      await refreshFriends();
+    } catch { setFriendNotice(t("friendError")); }
+  }
 
   const applyOp = useCallback((op: Op) => {
     setBlocks(old => {
@@ -213,60 +343,119 @@ export default function MultiplayerClient() {
   }
   const voted = vote && (vote.yes.includes(myId.current) || vote.no.includes(myId.current));
 
-  return <main className={styles.multiPage}>
-    <header className={styles.top}><a href="/game">← Solo</a><h1>Multiplayer</h1><span>{connection} · {room}</span><a href="/">Title</a></header>
+  const isMobile = mode === "mobile";
+  const showPanel = (panel: typeof mobilePanel) => !isMobile || mobilePanel === panel;
+  const requestRoom = (value: string) => {
+    const next = normalizeRoom(value);
+    setRoomDraft(next);
+    joinRoom(next);
+  };
+  const friendArea = <div className={styles.mpBlock}>
+    <h3>{t("friends")}</h3>
+    {!userId ? <p>{t("friendsLogin")}</p> : <>
+      <div className={styles.chatInput} style={{ marginTop: 0 }}>
+        <input value={friendDraft} onChange={e => setFriendDraft(e.target.value.slice(0, 20))}
+          onKeyDown={e => { if (e.key === "Enter") void sendFriendRequest(); }}
+          placeholder={t("friendName")} aria-label={t("friendName")} />
+        <button onClick={() => void sendFriendRequest()}>{t("addFriend")}</button>
+      </div>
+      {friendNotice && <p className={styles.friendNotice} role="status">{friendNotice}</p>}
+      <div className={styles.friendList}>
+        {friends.length === 0 && <p>{t("noFriends")}</p>}
+        {friends.map(friend => {
+          const presence = onlineFriends[friend.friendId];
+          return <div className={styles.friendRow} key={friend.id}>
+            <span><b>{friend.username}</b><small>{presence ? `${t("online")} · ${t("friendInRoom")}: ${presence.room}` : t("offline")}</small></span>
+            <div className={styles.actionsRow}>
+              {presence && <button className={styles.panelBtn} onClick={() => requestRoom(presence.room)}>{t("joinFriend")}</button>}
+              <button className={styles.panelBtn} onClick={() => void updateFriendship(friend.id, "remove")}>{t("removeFriend")}</button>
+            </div>
+          </div>;
+        })}
+      </div>
+      <h3>{t("friendRequests")}</h3>
+      {friendRequests.length === 0 && <p>{t("noRequests")}</p>}
+      {friendRequests.map(request => <div className={styles.friendRow} key={request.id}>
+        <b>{request.username}</b><div className={styles.actionsRow}>
+          <button className={styles.panelBtn} onClick={() => void updateFriendship(request.id, "accept")}>{t("accept")}</button>
+          <button className={styles.panelBtn} onClick={() => void updateFriendship(request.id, "remove")}>{t("decline")}</button>
+        </div>
+      </div>)}
+    </>}
+  </div>;
+
+  return <main className={`${styles.multiPage} ${isMobile ? styles.mobile : ""}`}>
+    <header className={styles.top}>
+      <a href="/game">← Solo</a><h1>{t("multiplayer")}</h1>
+      <span>{connection} · {t("room")}: {room}</span>
+      <button className={styles.modeButton} onClick={() => setMode(isMobile ? "pc" : "mobile")}>{isMobile ? t("pcMode") : t("mobileMode")}</button>
+      <a href="/">Title</a>
+    </header>
     <div className={styles.mpBody}>
-      <div style={{ display: "flex", flexDirection: "column", minHeight: 0 }}>
+      <div className={styles.gameColumn}>
         <section className={styles.stage}>
           <GameCanvas blocks={blocks} shirt={color} remotePlayers={remote} onPlayerMove={onMove} onBlockClick={blockClick} onGroundClick={groundClick} />
+          {isMobile && <MobileControls />}
         </section>
         <nav className={styles.toolbar}>
-          {(["build", "break", "paint"] as Tool[]).map(t => <button key={t} className={tool === t ? styles.active : ""} onClick={() => setTool(t)}>{t}</button>)}
-          <label className={styles.color}>Color <input type="color" value={paint} onChange={e => setPaint(e.target.value)} /></label>
+          {(["build", "break", "paint"] as Tool[]).map(toolName => <button key={toolName} className={tool === toolName ? styles.active : ""} onClick={() => setTool(toolName)}>{t(toolName)}</button>)}
+          <label className={styles.color}>{t("color")} <input type="color" value={paint} onChange={e => setPaint(e.target.value)} /></label>
         </nav>
       </div>
-      <aside className={styles.mpSide}>
-        <div className={styles.mpBlock}>
-          <h3>Room</h3>
-          <div className={styles.chatInput} style={{ marginTop: 0 }}>
-            <input value={roomDraft} onChange={e => setRoomDraft(e.target.value.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 32))} onKeyDown={e => { if (e.key === "Enter") setRoom(roomDraft || "public-lobby"); }} aria-label="Room name" />
-            <button onClick={() => setRoom(roomDraft || "public-lobby")}>Join</button>
+      {isMobile && <nav className={styles.mobileTabs} aria-label="Multiplayer panels">
+        {(["friends", "players", "world", "chat"] as const).map(panel => <button key={panel}
+          className={mobilePanel === panel ? styles.active : ""}
+          onClick={() => setMobilePanel(old => old === panel ? null : panel)}>{panel === "world" ? t("worldVote") : t(panel)}</button>)}
+      </nav>}
+      <aside className={`${styles.mpSide} ${isMobile && mobilePanel ? styles.mpSideOpen : ""}`}>
+        {showPanel("friends") && <>
+          <div className={styles.mpBlock}>
+            <h3>{t("room")}</h3>
+            <div className={styles.chatInput} style={{ marginTop: 0 }}>
+              <input value={roomDraft} onChange={e => setRoomDraft(e.target.value.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 32))}
+                onKeyDown={e => { if (e.key === "Enter") requestRoom(roomDraft); }} aria-label={t("room")} />
+              <button onClick={() => requestRoom(roomDraft)}>{t("joinRoom")}</button>
+            </div>
+            <button className={styles.panelBtn} onClick={() => void copyRoomLink()}>{isRoomLinkCopied ? t("roomCopied") : t("copyRoom")}</button>
           </div>
-        </div>
-        <div className={styles.mpBlock}>
-          <h3>Players ({players.length})</h3>
-          <div className={styles.players}>{players.map(p => <span className={styles.chip} key={p.id}><i style={{ background: p.color }} />{p.username}{p.id === myId.current ? " (you)" : ""}</span>)}</div>
-        </div>
-        <div className={styles.mpBlock}>
-          <h3>World · vote needed</h3>
-          <div className={styles.actionsRow}>
-            <button className={styles.panelBtn} disabled={!!vote} onClick={() => propose("save", { version: 1, blocks }, `Save ${new Date().toLocaleTimeString()}`)}>Vote save</button>
-            <button className={styles.panelBtn} disabled={!!vote} onClick={() => { setSaves(readSaves(room)); setShowLoad(s => !s); }}>Vote load</button>
-          </div>
-          {showLoad && <div style={{ marginTop: 8, display: "grid", gap: 6 }}>
-            {saves.length === 0 && <span>No saves in this room yet.</span>}
-            {saves.map(s => <div className={styles.saveRow} key={s.id}><span>{s.name}</span><button className={styles.panelBtn} disabled={!!vote} onClick={() => { setShowLoad(false); propose("load", s.world, s.name); }}>Load</button></div>)}
-          </div>}
-        </div>
-        {vote && <div className={styles.vote}>
-          <p><b>{vote.byName}</b> wants to <b>{vote.kind}</b> "{vote.name}"</p>
-          <p>Yes {vote.yes.length} · No {vote.no.length} · {Math.max(0, Math.ceil((vote.deadline - now) / 1000))}s</p>
-          <div className={styles.actionsRow}>
-            <button className={`${styles.panelBtn} ${styles.yes}`} disabled={!!voted} onClick={() => cast(true)}>Yes</button>
-            <button className={`${styles.panelBtn} ${styles.no}`} disabled={!!voted} onClick={() => cast(false)}>No</button>
-          </div>
+          {friendArea}
+        </>}
+        {showPanel("players") && <div className={styles.mpBlock}>
+          <h3>{t("players")} ({players.length})</h3>
+          <div className={styles.players}>{players.map(p => <span className={styles.chip} key={p.id}><i style={{ background: p.color }} />{p.username}{p.id === myId.current ? ` (${t("you")})` : ""}</span>)}</div>
         </div>}
-        <div className={styles.chat}>
-          <h3>Chat</h3>
+        {showPanel("world") && <>
+          <div className={styles.mpBlock}>
+            <h3>{t("worldVote")}</h3>
+            <div className={styles.actionsRow}>
+              <button className={styles.panelBtn} disabled={!!vote} onClick={() => propose("save", { version: 1, blocks }, `Save ${new Date().toLocaleTimeString()}`)}>{t("voteSave")}</button>
+              <button className={styles.panelBtn} disabled={!!vote} onClick={() => { setSaves(readSaves(room)); setShowLoad(s => !s); }}>{t("voteLoad")}</button>
+            </div>
+            {showLoad && <div style={{ marginTop: 8, display: "grid", gap: 6 }}>
+              {saves.length === 0 && <span>{t("noRoomSaves")}</span>}
+              {saves.map(s => <div className={styles.saveRow} key={s.id}><span>{s.name}</span><button className={styles.panelBtn} disabled={!!vote} onClick={() => { setShowLoad(false); propose("load", s.world, s.name); }}>{t("load")}</button></div>)}
+            </div>}
+          </div>
+          {vote && <div className={styles.vote}>
+            <p><b>{vote.byName}</b> wants to <b>{vote.kind}</b> "{vote.name}"</p>
+            <p>Yes {vote.yes.length} · No {vote.no.length} · {Math.max(0, Math.ceil((vote.deadline - now) / 1000))}s</p>
+            <div className={styles.actionsRow}>
+              <button className={`${styles.panelBtn} ${styles.yes}`} disabled={!!voted} onClick={() => cast(true)}>Yes</button>
+              <button className={`${styles.panelBtn} ${styles.no}`} disabled={!!voted} onClick={() => cast(false)}>No</button>
+            </div>
+          </div>}
+        </>}
+        {showPanel("chat") && <div className={styles.chat}>
+          <h3>{t("chat")}</h3>
           <div className={styles.chatMessages}>
             {messages.map(m => m.system ? <p className={styles.sys} key={m.id}>* {m.text}</p> : <p key={m.id}><b>{m.username}:</b> {m.text}</p>)}
             <div ref={chatEnd} />
           </div>
           <div className={styles.chatInput}>
-            <input value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === "Enter") chat(); }} placeholder="Say something…" aria-label="Chat message" />
-            <button onClick={chat}>Send</button>
+            <input value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === "Enter") chat(); }} placeholder={t("chatPlaceholder")} aria-label={t("chat")} />
+            <button onClick={chat}>{t("send")}</button>
           </div>
-        </div>
+        </div>}
       </aside>
     </div>
   </main>;

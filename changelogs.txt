@@ -14,3 +14,10 @@
 
 
 [UPDATE 1.3 Beta 1]
+
+2026-12-29
+- Added PC and mobile display modes with localized controls and touch movement buttons.
+- Redesigned multiplayer for mobile, including a room/friends drawer.
+- Added friend requests, online status, and one-tap joining of a friend's room.
+- Normalized room IDs and added URL-based room invites and visible room names.
+- Added Supabase profile and friendship tables; rerun supabase/schema.sql to enable friends.
