@@ -21,3 +21,4 @@
 - Added friend requests, online status, and one-tap joining of a friend's room.
 - Normalized room IDs and added URL-based room invites and visible room names.
 - Added Supabase profile and friendship tables; rerun supabase/schema.sql to enable friends.
+- Ok
