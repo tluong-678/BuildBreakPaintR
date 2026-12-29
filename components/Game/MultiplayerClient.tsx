@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { createBrowserSupabase } from "@/lib/supabase/client";
-import type { RemotePlayer } from "./GameCanvas";
+import type { BlockFace, RemotePlayer } from "./GameCanvas";
 import type { BlockData, Tool, WorldData } from "./types";
 import styles from "./Game.module.css";
 import { useLang } from "../../lib/i18n";
@@ -308,15 +308,25 @@ export default function MultiplayerClient() {
     send("pos", { id: myId.current, username: usernameRef.current, color, x, y, z, ry });
   }, [send, color]);
 
-  function blockClick(id: string) {
+  function placeBlock(x: number, y: number, z: number) {
+    if (tool !== "build") return;
+    if (blocksRef.current.length >= MAX_BLOCKS) return say(`Block limit reached (${MAX_BLOCKS}).`, true);
+    if (blocksRef.current.some(block => block.x === x && block.y === y && block.z === z)) return;
+    const block = { id: crypto.randomUUID(), x, y, z, color: paint };
+    applyOp({ kind: "add", block });
+    send("op", { kind: "add", block });
+  }
+  function blockClick(id: string, face: BlockFace) {
     if (tool === "break") { applyOp({ kind: "remove", id }); send("op", { kind: "remove", id }); }
     if (tool === "paint") { applyOp({ kind: "paint", id, color: paint }); send("op", { kind: "paint", id, color: paint }); }
+    if (tool === "build") {
+      const target = blocksRef.current.find(block => block.id === id);
+      if (!target) return;
+      placeBlock(target.x + face[0], target.y + face[1], target.z + face[2]);
+    }
   }
   function groundClick([x, y, z]: [number, number, number]) {
-    if (tool !== "build") return;
-    const block = { id: crypto.randomUUID(), x, y, z, color: paint };
-    if (blocksRef.current.length >= MAX_BLOCKS) return say(`Block limit reached (${MAX_BLOCKS}).`, true);
-    applyOp({ kind: "add", block }); send("op", { kind: "add", block });
+    placeBlock(x, y, z);
   }
 
   function chat() {

@@ -5,9 +5,16 @@ import * as THREE from "three";
 import { Grid, Html, OrbitControls } from "@react-three/drei";
 import type { BlockData } from "./types";
 
-function Block({ block, onClick }: { block: BlockData; onClick: (id: string) => void }) {
+export type BlockFace = [number, number, number];
+
+function Block({ block, onClick }: { block: BlockData; onClick: (id: string, face: BlockFace) => void }) {
   return <mesh position={[block.x, block.y, block.z]} castShadow receiveShadow
-    onClick={e => { e.stopPropagation(); onClick(block.id); }}>
+    onClick={e => {
+      e.stopPropagation();
+      if (!e.face) return;
+      const normal = e.face.normal;
+      onClick(block.id, [Math.round(normal.x), Math.round(normal.y), Math.round(normal.z)]);
+    }}>
     <boxGeometry args={[1, 1, 1]} />
     <meshStandardMaterial color={block.color} />
   </mesh>;
@@ -129,7 +136,7 @@ function Ground({ onGroundClick }: { onGroundClick: (point: [number, number, num
 
 export default function GameCanvas({ blocks, onBlockClick, onGroundClick, fov = 55, shirt, remotePlayers = [], onPlayerMove }: {
   blocks: BlockData[];
-  onBlockClick: (id: string) => void;
+  onBlockClick: (id: string, face: BlockFace) => void;
   onGroundClick: (point: [number, number, number]) => void;
   fov?: number;
   shirt?: string;

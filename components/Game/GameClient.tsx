@@ -6,6 +6,7 @@ import styles from "./Game.module.css";
 import { LANGS, useLang, type Lang } from "../../lib/i18n";
 import { useUiMode } from "../../lib/ui-mode";
 import MobileControls from "./MobileControls";
+import type { BlockFace } from "./GameCanvas";
 
 const GameCanvas = dynamic(() => import("./GameCanvas"), { ssr: false });
 const starterBlocks: BlockData[] = [
@@ -146,9 +147,14 @@ export default function GameClient() {
     setPanel("none");
     setMessage(t("loaded"));
   }
-  function blockClick(id: string) {
+  function blockClick(id: string, face: BlockFace) {
     if (tool === "break") update(blocksRef.current.filter(b => b.id !== id));
     if (tool === "paint") update(blocksRef.current.map(b => b.id === id ? { ...b, color: paint } : b));
+    if (tool === "build") {
+      const target = blocksRef.current.find(b => b.id === id);
+      if (!target) return;
+      groundClick([target.x + face[0], target.y + face[1], target.z + face[2]]);
+    }
   }
   function groundClick([x, y, z]: [number, number, number]) {
     const cur = blocksRef.current;
