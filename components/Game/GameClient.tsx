@@ -7,6 +7,8 @@ import { LANGS, useLang, type Lang } from "../../lib/i18n";
 import { useUiMode } from "../../lib/ui-mode";
 import MobileControls from "./MobileControls";
 import type { BlockFace } from "./GameCanvas";
+import { useNewYearTheme } from "../../lib/new-year-theme";
+import NewYearEffects from "../NewYearEffects";
 
 const GameCanvas = dynamic(() => import("./GameCanvas"), { ssr: false });
 const starterBlocks: BlockData[] = [
@@ -19,6 +21,7 @@ const palette = ["#ff4d6d", "#ffb703", "#fee440", "#72b86b", "#4b9bd8", "#9b5de5
 export default function GameClient() {
   const { lang, setLang, t } = useLang();
   const { mode, setMode } = useUiMode();
+  const { enabled: newYearEnabled, toggle: toggleNewYear } = useNewYearTheme();
   const [blocks, setBlocks] = useState<BlockData[]>(starterBlocks);
   const [tool, setTool] = useState<Tool>("build");
   const [paint, setPaint] = useState("#ff4d6d");
@@ -180,8 +183,9 @@ export default function GameClient() {
 
   const toolLabel: Record<Tool, string> = { build: t("build"), break: t("break"), paint: t("paint") };
 
-  return <main className={`${styles.page} ${mode === "mobile" ? styles.mobile : ""}`}>
-    <header className={styles.top}><a href="/">{t("back")}</a><span>{message || t("gameHint")}</span><button className={styles.modeButton} onClick={() => setMode(mode === "pc" ? "mobile" : "pc")}>{mode === "pc" ? t("mobileMode") : t("pcMode")}</button><button onClick={() => setPanel("menu")}>{t("menu")}</button></header>
+  return <main className={`${styles.page} ${mode === "mobile" ? styles.mobile : ""} ${newYearEnabled ? styles.newYear : ""}`}>
+    {newYearEnabled && <NewYearEffects />}
+    <header className={styles.top}><a href="/">{t("back")}</a><span>{message || t("gameHint")}</span><button className={styles.modeButton} onClick={toggleNewYear} aria-pressed={newYearEnabled}>{newYearEnabled ? t("newYearOn") : t("newYearTheme")}</button><button className={styles.modeButton} onClick={() => setMode(mode === "pc" ? "mobile" : "pc")}>{mode === "pc" ? t("mobileMode") : t("pcMode")}</button><button onClick={() => setPanel("menu")}>{t("menu")}</button></header>
     <section className={styles.stage}><GameCanvas blocks={blocks} fov={fov} onBlockClick={blockClick} onGroundClick={groundClick} />{mode === "mobile" && <MobileControls />}</section>
     <nav className={styles.toolbar}>
       {(["build", "break", "paint"] as Tool[]).map(k => <button key={k} className={tool === k ? styles.active : ""} onClick={() => setTool(k)}>{toolLabel[k]}</button>)}

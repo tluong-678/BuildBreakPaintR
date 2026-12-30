@@ -100,3 +100,7 @@
 .mobile .privateMessages{max-height:180px}
 .mobile .friendRow .actionsRow button{font-size:8px;padding:7px 5px}
 .mobile .mobileTabs button{font-size:8px}
+.newYear{--panel:#211b45;--panel2:#343064;--edge:#100d29;--accent:#ffe07c;--accent2:#d7a53c;--muted:#b9d7ee}
+.newYear .top{background:linear-gradient(90deg,#17132f,#25345c,#17132f);border-color:#d7a53c}
+.newYear .stage{box-shadow:inset 0 0 45px #53c8e733}
+.newYear .toolbar,.newYear .mpSide{background:#211b45}

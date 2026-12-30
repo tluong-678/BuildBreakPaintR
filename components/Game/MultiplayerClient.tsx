@@ -9,6 +9,8 @@ import styles from "./Game.module.css";
 import { useLang } from "../../lib/i18n";
 import { useUiMode } from "../../lib/ui-mode";
 import MobileControls from "./MobileControls";
+import { useNewYearTheme } from "../../lib/new-year-theme";
+import NewYearEffects from "../NewYearEffects";
 
 const GameCanvas = dynamic(() => import("./GameCanvas"), { ssr: false });
 
@@ -50,6 +52,7 @@ const normalizeRoom = (value: string) => value.trim().toLowerCase().replace(/[^a
 export default function MultiplayerClient() {
   const { t } = useLang();
   const { mode, setMode } = useUiMode();
+  const { enabled: newYearEnabled, toggle: toggleNewYear } = useNewYearTheme();
   const myId = useRef("");
   if (!myId.current) myId.current = typeof crypto !== "undefined" ? crypto.randomUUID() : String(Math.random());
   const [username, setUsername] = useState("Player");
@@ -514,10 +517,12 @@ export default function MultiplayerClient() {
     </>}
   </div>;
 
-  return <main className={`${styles.multiPage} ${isMobile ? styles.mobile : ""}`}>
+  return <main className={`${styles.multiPage} ${isMobile ? styles.mobile : ""} ${newYearEnabled ? styles.newYear : ""}`}>
+    {newYearEnabled && <NewYearEffects />}
     <header className={styles.top}>
       <a href="/game">← Solo</a><h1>{t("multiplayer")}</h1>
       <span>{connection} · {t("room")}: {room}</span>
+      <button className={styles.modeButton} onClick={toggleNewYear} aria-pressed={newYearEnabled}>{newYearEnabled ? t("newYearOn") : t("newYearTheme")}</button>
       <button className={styles.modeButton} onClick={() => setMode(isMobile ? "pc" : "mobile")}>{isMobile ? t("pcMode") : t("mobileMode")}</button>
       <a href="/">Title</a>
     </header>

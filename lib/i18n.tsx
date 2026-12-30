@@ -46,6 +46,7 @@ const en = {
   privateMessagePlaceholder: "Message your friend…", privateMessageError: "Could not load private messages.",
   newPrivateMessage: "New message from", unreadMessages: "Unread messages",
   requestSent: "Request sent",
+  newYearTheme: "New Year theme", newYearOn: "New Year: On", newYearOff: "New Year: Off",
 };
 type Dict = typeof en;
 export type TKey = keyof Dict;
@@ -92,6 +93,7 @@ const vi: Dict = {
   privateMessagePlaceholder: "Nhắn tin cho bạn bè…", privateMessageError: "Không tải được tin nhắn riêng.",
   newPrivateMessage: "Tin nhắn mới từ", unreadMessages: "Tin nhắn chưa đọc",
   requestSent: "Đã gửi lời mời",
+  newYearTheme: "Giao diện Năm Mới", newYearOn: "Năm Mới: Bật", newYearOff: "Năm Mới: Tắt",
 };
 
 const zh: Dict = {
@@ -136,6 +138,7 @@ const zh: Dict = {
   privateMessagePlaceholder: "给好友发消息…", privateMessageError: "无法加载私信。",
   newPrivateMessage: "收到新消息：", unreadMessages: "未读消息",
   requestSent: "请求已发送",
+  newYearTheme: "新年主题", newYearOn: "新年主题：开", newYearOff: "新年主题：关",
 };
 
 const dict: Record<Lang, Dict> = { en, vi, zh };
