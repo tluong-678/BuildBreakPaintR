@@ -9,6 +9,9 @@ import MobileControls from "./MobileControls";
 import type { BlockFace } from "./GameCanvas";
 import { useNewYearTheme } from "../../lib/new-year-theme";
 import NewYearEffects from "../NewYearEffects";
+import BlocksTypePicker from "./BlocksTypePicker";
+import type { BlockTypeId } from "./types";
+import { getCatalogItem } from "./block-catalog";
 
 const GameCanvas = dynamic(() => import("./GameCanvas"), { ssr: false });
 const starterBlocks: BlockData[] = [
@@ -24,6 +27,7 @@ export default function GameClient() {
   const { enabled: newYearEnabled, toggle: toggleNewYear } = useNewYearTheme();
   const [blocks, setBlocks] = useState<BlockData[]>(starterBlocks);
   const [tool, setTool] = useState<Tool>("build");
+  const [selectedType, setSelectedType] = useState<BlockTypeId>("block");
   const [paint, setPaint] = useState("#ff4d6d");
   const [saveName, setSaveName] = useState("My world");
   const [panel, setPanel] = useState<"none" | "menu" | "save" | "load" | "camera">("none");
@@ -163,7 +167,7 @@ export default function GameClient() {
     const cur = blocksRef.current;
     if (tool !== "build" || cur.some(b => b.x === x && b.y === y && b.z === z)) return;
     if (cur.length >= 10000) { setMessage(t("limit")); return; }
-    update([...cur, { id: crypto.randomUUID(), x, y, z, color: paint }]);
+    update([...cur, { id: crypto.randomUUID(), x, y, z, color: paint, type: selectedType }]);
   }
   function exportWorld() {
     const blob = new Blob([JSON.stringify({ version: 1, blocks }, null, 2)], { type: "application/json" });
@@ -189,6 +193,7 @@ export default function GameClient() {
     <section className={styles.stage}><GameCanvas blocks={blocks} fov={fov} onBlockClick={blockClick} onGroundClick={groundClick} />{mode === "mobile" && <MobileControls />}</section>
     <nav className={styles.toolbar}>
       {(["build", "break", "paint"] as Tool[]).map(k => <button key={k} className={tool === k ? styles.active : ""} onClick={() => setTool(k)}>{toolLabel[k]}</button>)}
+      {tool === "build" && <BlocksTypePicker selected={selectedType} onSelect={type => { setSelectedType(type); setPaint(getCatalogItem(type).color); }} />}
       <button onClick={undo} disabled={past.current.length === 0}>{t("undo")}</button>
       <button onClick={redo} disabled={future.current.length === 0}>{t("redo")}</button>
       {palette.map(c => <button key={c} aria-label={c} onClick={() => setPaint(c)} style={{ background: c, width: 24, height: 24, padding: 0, borderRadius: 6, border: paint === c ? "2px solid #fff" : "1px solid #555" }} />)}

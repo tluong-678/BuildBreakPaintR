@@ -50,6 +50,14 @@ const en = {
   music: "Music", closeMusic: "Close music", chooseSong: "Choose a song", nowPlaying: "Now playing",
   volume: "Volume", stopSong: "Stop song", musicUnavailable: "Audio could not start. Tap a song to try again.",
   songSunrise: "Pixel Sunrise", songSnowyNight: "Snowy Night", songFireworkDance: "Firework Dance", songLittleAdventure: "Little Adventure",
+  close: "Close", blocksType: "BlocksType", blockCategories: "Block categories",
+  blocksMaterials: "Blocks / Materials", blocksHouse: "House Things", blocksSchool: "School Things", blocksNature: "Nature Things",
+  itemBlock: "Block", itemSteelBlock: "Steel Block", itemGoldenBlock: "Golden Block", itemCopperBlock: "Copper Block",
+  itemBrickBlock: "Brick Block", itemWoodBlock: "Wood Block", itemGlassBlock: "Glass Block",
+  itemGlassCup: "Glass Cup", itemSteelCup: "Steel Cup", itemChair: "Chair", itemTable: "Table", itemLamp: "Lamp",
+  itemBed: "Bed", itemPlantPot: "Plant Pot", itemWaterForCup: "Cup Water", itemPencil: "Pencil", itemBook: "Book", itemNotebook: "Notebook",
+  itemRuler: "Ruler", itemEraser: "Eraser", itemBackpack: "Backpack", itemGlobe: "Globe",
+  itemGrass: "Grass", itemFlower: "Flower", itemTree: "Tree", itemRock: "Rock", itemWater: "Water", itemLog: "Log",
   move: "Move", jump: "Jump",
 };
 type Dict = typeof en;
@@ -101,6 +109,14 @@ const vi: Dict = {
   music: "Nhạc", closeMusic: "Đóng trình phát nhạc", chooseSong: "Chọn một bài hát", nowPlaying: "Đang phát",
   volume: "Âm lượng", stopSong: "Dừng nhạc", musicUnavailable: "Không thể phát âm thanh. Hãy chạm để thử lại.",
   songSunrise: "Bình minh pixel", songSnowyNight: "Đêm tuyết", songFireworkDance: "Vũ điệu pháo hoa", songLittleAdventure: "Cuộc phiêu lưu nhỏ",
+  close: "Đóng", blocksType: "Loại khối", blockCategories: "Danh mục khối",
+  blocksMaterials: "Khối / Vật liệu", blocksHouse: "Đồ gia dụng", blocksSchool: "Đồ dùng học tập", blocksNature: "Thiên nhiên",
+  itemBlock: "Khối", itemSteelBlock: "Khối thép", itemGoldenBlock: "Khối vàng", itemCopperBlock: "Khối đồng",
+  itemBrickBlock: "Khối gạch", itemWoodBlock: "Khối gỗ", itemGlassBlock: "Khối kính",
+  itemGlassCup: "Cốc thủy tinh", itemSteelCup: "Cốc thép", itemChair: "Ghế", itemTable: "Bàn", itemLamp: "Đèn",
+  itemBed: "Giường", itemPlantPot: "Chậu cây", itemWaterForCup: "Nước uống", itemPencil: "Bút chì", itemBook: "Sách", itemNotebook: "Vở",
+  itemRuler: "Thước", itemEraser: "Tẩy", itemBackpack: "Ba lô", itemGlobe: "Quả địa cầu",
+  itemGrass: "Cỏ", itemFlower: "Hoa", itemTree: "Cây", itemRock: "Đá", itemWater: "Nước", itemLog: "Khúc gỗ",
   move: "Di chuyển", jump: "Nhảy",
 };
 
@@ -150,6 +166,14 @@ const zh: Dict = {
   music: "音乐", closeMusic: "关闭音乐", chooseSong: "选择一首歌曲", nowPlaying: "正在播放",
   volume: "音量", stopSong: "停止播放", musicUnavailable: "无法播放音频，请点击歌曲重试。",
   songSunrise: "像素日出", songSnowyNight: "雪夜", songFireworkDance: "烟花舞曲", songLittleAdventure: "小小冒险",
+  close: "关闭", blocksType: "方块类型", blockCategories: "方块分类",
+  blocksMaterials: "方块 / 材料", blocksHouse: "家居用品", blocksSchool: "学习用品", blocksNature: "自然",
+  itemBlock: "方块", itemSteelBlock: "钢方块", itemGoldenBlock: "金方块", itemCopperBlock: "铜方块",
+  itemBrickBlock: "砖块", itemWoodBlock: "木方块", itemGlassBlock: "玻璃方块",
+  itemGlassCup: "玻璃杯", itemSteelCup: "钢杯", itemChair: "椅子", itemTable: "桌子", itemLamp: "台灯",
+  itemBed: "床", itemPlantPot: "花盆", itemWaterForCup: "杯中水", itemPencil: "铅笔", itemBook: "书", itemNotebook: "笔记本",
+  itemRuler: "尺子", itemEraser: "橡皮", itemBackpack: "背包", itemGlobe: "地球仪",
+  itemGrass: "草", itemFlower: "花", itemTree: "树", itemRock: "岩石", itemWater: "水", itemLog: "原木",
   move: "移动", jump: "跳跃",
 };
 

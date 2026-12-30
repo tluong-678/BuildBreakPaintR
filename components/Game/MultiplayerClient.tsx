@@ -11,6 +11,9 @@ import { useUiMode } from "../../lib/ui-mode";
 import MobileControls from "./MobileControls";
 import { useNewYearTheme } from "../../lib/new-year-theme";
 import NewYearEffects from "../NewYearEffects";
+import BlocksTypePicker from "./BlocksTypePicker";
+import type { BlockTypeId } from "./types";
+import { getCatalogItem, normalizeBlockType } from "./block-catalog";
 
 const GameCanvas = dynamic(() => import("./GameCanvas"), { ssr: false });
 
@@ -41,9 +44,12 @@ type PrivateMessage = {
   isMine: boolean;
 };
 
-const pack = (blocks: BlockData[]) => blocks.map(b => [b.id, b.x, b.y, b.z, b.color]);
+const pack = (blocks: BlockData[]) => blocks.map(b => [b.id, b.x, b.y, b.z, b.color, b.type ?? null]);
 const unpack = (rows: unknown): BlockData[] => Array.isArray(rows)
-  ? rows.slice(0, MAX_BLOCKS).map((r: any) => ({ id: String(r[0]), x: Number(r[1]), y: Number(r[2]), z: Number(r[3]), color: String(r[4]) }))
+  ? rows.slice(0, MAX_BLOCKS).map((r: any) => ({
+    id: String(r[0]), x: Number(r[1]), y: Number(r[2]), z: Number(r[3]), color: String(r[4]),
+    type: normalizeBlockType(r[5])
+  }))
   : [];
 const slotKey = (room: string) => `bbp-room-saves:${room}`;
 const readSaves = (room: string): RoomSave[] => { try { return JSON.parse(localStorage.getItem(slotKey(room)) || "[]"); } catch { return []; } };
@@ -61,6 +67,7 @@ export default function MultiplayerClient() {
   const [roomDraft, setRoomDraft] = useState(DEFAULT_ROOM);
   const [blocks, setBlocks] = useState<BlockData[]>(starterBlocks);
   const [tool, setTool] = useState<Tool>("build");
+  const [selectedType, setSelectedType] = useState<BlockTypeId>("block");
   const [paint, setPaint] = useState("#ff4d6d");
   const [players, setPlayers] = useState<Array<{ id: string; username: string; color: string }>>([]);
   const [remote, setRemote] = useState<RemotePlayer[]>([]);
@@ -429,7 +436,7 @@ export default function MultiplayerClient() {
     if (tool !== "build") return;
     if (blocksRef.current.length >= MAX_BLOCKS) return say(`Block limit reached (${MAX_BLOCKS}).`, true);
     if (blocksRef.current.some(block => block.x === x && block.y === y && block.z === z)) return;
-    const block = { id: crypto.randomUUID(), x, y, z, color: paint };
+    const block = { id: crypto.randomUUID(), x, y, z, color: paint, type: selectedType };
     applyOp({ kind: "add", block });
     send("op", { kind: "add", block });
   }
@@ -534,6 +541,7 @@ export default function MultiplayerClient() {
         </section>
         <nav className={styles.toolbar}>
           {(["build", "break", "paint"] as Tool[]).map(toolName => <button key={toolName} className={tool === toolName ? styles.active : ""} onClick={() => setTool(toolName)}>{t(toolName)}</button>)}
+          {tool === "build" && <BlocksTypePicker selected={selectedType} onSelect={type => { setSelectedType(type); setPaint(getCatalogItem(type).color); }} />}
           <label className={styles.color}>{t("color")} <input type="color" value={paint} onChange={e => setPaint(e.target.value)} /></label>
         </nav>
       </div>
