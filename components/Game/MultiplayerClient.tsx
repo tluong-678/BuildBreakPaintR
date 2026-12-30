@@ -84,8 +84,7 @@ export default function MultiplayerClient() {
   const [friendDraft, setFriendDraft] = useState("");
   const [friendNotice, setFriendNotice] = useState("");
   const [onlineFriends, setOnlineFriends] = useState<Record<string, FriendPresence>>({});
-  const [mobilePanel, setMobilePanel] = useState<"friends" | "players" | "world" | "chat" | "inbox" | "howToPlay" | null>("friends");
-  const [isLandscape, setIsLandscape] = useState(false);
+  const [mobilePanel, setMobilePanel] = useState<"friends" | "players" | "world" | "chat" | "inbox" | null>("friends");
   const [privateMessages, setPrivateMessages] = useState<PrivateMessage[]>([]);
   const [selectedFriend, setSelectedFriend] = useState<{ id: string; username: string } | null>(null);
   const [privateDraft, setPrivateDraft] = useState("");
@@ -106,17 +105,6 @@ export default function MultiplayerClient() {
   const roomRef = useRef(room);
   roomRef.current = room;
   blocksRef.current = blocks; playersRef.current = players; voteRef.current = vote; usernameRef.current = username;
-
-  useEffect(() => {
-    const query = window.matchMedia("(orientation: landscape) and (max-height: 900px)");
-    const updateOrientation = () => {
-      setIsLandscape(query.matches);
-      if (mode === "mobile") setMobilePanel(query.matches ? null : "friends");
-    };
-    updateOrientation();
-    query.addEventListener("change", updateOrientation);
-    return () => query.removeEventListener("change", updateOrientation);
-  }, [mode]);
 
   const say = useCallback((text: string, system = false, name = "") => {
     setMessages(old => [...old, { id: crypto.randomUUID(), username: name, text, sentAt: new Date().toISOString(), system }].slice(-100));
@@ -492,14 +480,6 @@ export default function MultiplayerClient() {
 
   const isMobile = mode === "mobile";
   const showPanel = (panel: typeof mobilePanel) => !isMobile || mobilePanel === panel;
-  const mobilePanels = [
-    { id: "chat" as const, icon: "▤", label: t("chat") },
-    { id: "players" as const, icon: "♟", label: t("players") },
-    { id: "howToPlay" as const, icon: "?", label: t("howToPlay") },
-    { id: "friends" as const, icon: "♥", label: t("friends") },
-    { id: "inbox" as const, icon: "✉", label: t("inbox") },
-    { id: "world" as const, icon: "▦", label: t("worldVote") }
-  ];
   const requestRoom = (value: string) => {
     const next = normalizeRoom(value);
     setRoomDraft(next);
@@ -549,7 +529,6 @@ export default function MultiplayerClient() {
     <header className={styles.top}>
       <a href="/game">← Solo</a><h1>{t("multiplayer")}</h1>
       <span>{connection} · {t("room")}: {room}</span>
-      {isMobile && <small className={styles.orientationLabel}>{t(isLandscape ? "landscapeMode" : "portraitMode")}</small>}
       <button className={styles.modeButton} onClick={toggleNewYear} aria-pressed={newYearEnabled}>{newYearEnabled ? t("newYearOn") : t("newYearTheme")}</button>
       <button className={styles.modeButton} onClick={() => setMode(isMobile ? "pc" : "mobile")}>{isMobile ? t("pcMode") : t("mobileMode")}</button>
       <a href="/">Title</a>
@@ -567,11 +546,10 @@ export default function MultiplayerClient() {
         </nav>
       </div>
       {isMobile && <nav className={styles.mobileTabs} aria-label="Multiplayer panels">
-        {mobilePanels.map(panel => <button type="button" key={panel.id} aria-label={panel.label} title={panel.label}
-          className={mobilePanel === panel.id ? styles.active : ""}
-          onClick={() => setMobilePanel(old => old === panel.id ? null : panel.id)}>
-          <span className={styles.tabIcon} aria-hidden="true">{panel.icon}</span>
-          <span className={styles.tabLabel}>{panel.id === "inbox" && unreadPrivateCount ? `${panel.label} (${unreadPrivateCount})` : panel.label}</span>
+        {(["friends", "players", "world", "chat", "inbox"] as const).map(panel => <button key={panel}
+          className={mobilePanel === panel ? styles.active : ""}
+          onClick={() => setMobilePanel(old => old === panel ? null : panel)}>
+          {panel === "world" ? t("worldVote") : panel === "inbox" ? `${t("inbox")}${unreadPrivateCount ? ` (${unreadPrivateCount})` : ""}` : t(panel)}
         </button>)}
       </nav>}
       <aside className={`${styles.mpSide} ${isMobile && mobilePanel ? styles.mpSideOpen : ""}`}>
@@ -671,10 +649,6 @@ export default function MultiplayerClient() {
               </>}
             </>;
           })()}
-        </div>}
-        {showPanel("howToPlay") && <div className={`${styles.mpBlock} ${styles.howToPlay}`}>
-          <h3>{t("howToPlay")}</h3>
-          <p>{t("howToPlayHelp")}</p>
         </div>}
       </aside>
     </div>
