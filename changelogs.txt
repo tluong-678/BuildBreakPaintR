@@ -33,3 +33,7 @@
 [UPDATE 1.3 RELEASE -- HAPPY NEW YEAR]
 - Added an optional pixel-art New Year theme with animated fireworks, falling confetti, and celebratory colors.
 - Added localized theme controls to the title screen, solo game, and multiplayer; your choice is remembered on this device.
+
+[UPDATE 1.3 Extra1]
+- Added a music button with four original chiptune songs, track selection, and volume control.
+- Added a Stop song control and localized music player in English, Vietnamese, and Chinese.

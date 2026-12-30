@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import MusicPlayer from "../components/MusicPlayer";
 import "./globals.css";
 
 const pixel = localFont({ src: "../public/fonts/PressStart2P-Regular.ttf", variable: "--font-pixel", display: "swap" });
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${pixel.variable} ${body.variable}`}>
-      <body>{children}</body>
+      <body>{children}<MusicPlayer /></body>
     </html>
   );
 }
