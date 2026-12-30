@@ -37,3 +37,7 @@
 [UPDATE 1.3 Extra1]
 - Added a music button with four original chiptune songs, track selection, and volume control.
 - Added a Stop song control and localized music player in English, Vietnamese, and Chinese.
+
+[UPDATE 1.3 EXTRA 2]
+- Replaced the mobile directional pad with a responsive touch joystick.
+- Replaced the mobile Jump button label with an up-arrow control.

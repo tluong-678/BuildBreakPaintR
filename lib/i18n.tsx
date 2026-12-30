@@ -50,6 +50,7 @@ const en = {
   music: "Music", closeMusic: "Close music", chooseSong: "Choose a song", nowPlaying: "Now playing",
   volume: "Volume", stopSong: "Stop song", musicUnavailable: "Audio could not start. Tap a song to try again.",
   songSunrise: "Pixel Sunrise", songSnowyNight: "Snowy Night", songFireworkDance: "Firework Dance", songLittleAdventure: "Little Adventure",
+  move: "Move", jump: "Jump",
 };
 type Dict = typeof en;
 export type TKey = keyof Dict;
@@ -100,6 +101,7 @@ const vi: Dict = {
   music: "Nhạc", closeMusic: "Đóng trình phát nhạc", chooseSong: "Chọn một bài hát", nowPlaying: "Đang phát",
   volume: "Âm lượng", stopSong: "Dừng nhạc", musicUnavailable: "Không thể phát âm thanh. Hãy chạm để thử lại.",
   songSunrise: "Bình minh pixel", songSnowyNight: "Đêm tuyết", songFireworkDance: "Vũ điệu pháo hoa", songLittleAdventure: "Cuộc phiêu lưu nhỏ",
+  move: "Di chuyển", jump: "Nhảy",
 };
 
 const zh: Dict = {
@@ -148,6 +150,7 @@ const zh: Dict = {
   music: "音乐", closeMusic: "关闭音乐", chooseSong: "选择一首歌曲", nowPlaying: "正在播放",
   volume: "音量", stopSong: "停止播放", musicUnavailable: "无法播放音频，请点击歌曲重试。",
   songSunrise: "像素日出", songSnowyNight: "雪夜", songFireworkDance: "烟花舞曲", songLittleAdventure: "小小冒险",
+  move: "移动", jump: "跳跃",
 };
 
 const dict: Record<Lang, Dict> = { en, vi, zh };
