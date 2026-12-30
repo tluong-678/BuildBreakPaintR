@@ -8,7 +8,8 @@ const tracks = [
   { id: "pixel-sunrise", title: "songSunrise", bpm: 112, melody: [76, 79, 83, 79, 81, 79, 76, null, 76, 79, 83, 88, 86, 83, 79, null], bass: [48, 55, 53, 60] },
   { id: "snowy-night", title: "songSnowyNight", bpm: 92, melody: [72, 79, 76, 79, 74, 81, 77, null, 72, 79, 76, 84, 81, 79, 76, null], bass: [48, 53, 55, 50] },
   { id: "firework-dance", title: "songFireworkDance", bpm: 124, melody: [79, 83, 86, 91, 89, 86, 83, null, 81, 84, 88, 93, 91, 88, 84, null], bass: [43, 50, 48, 55] },
-  { id: "little-adventure", title: "songLittleAdventure", bpm: 104, melody: [72, 76, 79, 84, 83, 79, 76, null, 74, 77, 81, 86, 84, 81, 77, null], bass: [48, 55, 50, 57] }
+  { id: "little-adventure", title: "songLittleAdventure", bpm: 104, melody: [72, 76, 79, 84, 83, 79, 76, null, 74, 77, 81, 86, 84, 81, 77, null], bass: [48, 55, 50, 57] },
+  { id: "neon-galaxy", title: "songNeonGalaxy", bpm: 132, melody: [79, 86, 83, 91, 88, 83, 86, 95, 93, 88, 84, 91, 86, 83, 79, null], bass: [43, 50, 55, 52] }
 ] as const;
 
 type TrackId = (typeof tracks)[number]["id"];
@@ -67,6 +68,30 @@ export default function MusicPlayer() {
     oscillator.stop(when + duration);
   }, []);
 
+  const playKick = useCallback((when: number) => {
+    const context = audioRef.current;
+    const master = masterRef.current;
+    if (!context || !master) return;
+    const oscillator = context.createOscillator();
+    const envelope = context.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(145, when);
+    oscillator.frequency.exponentialRampToValueAtTime(42, when + 0.13);
+    envelope.gain.setValueAtTime(0.0001, when);
+    envelope.gain.exponentialRampToValueAtTime(0.2, when + 0.006);
+    envelope.gain.exponentialRampToValueAtTime(0.0001, when + 0.15);
+    oscillator.connect(envelope);
+    envelope.connect(master);
+    nodesRef.current.add(oscillator);
+    oscillator.onended = () => {
+      nodesRef.current.delete(oscillator);
+      oscillator.disconnect();
+      envelope.disconnect();
+    };
+    oscillator.start(when);
+    oscillator.stop(when + 0.16);
+  }, []);
+
   const start = useCallback(async (trackId: TrackId) => {
     const track = tracks.find(candidate => candidate.id === trackId);
     if (!track) return;
@@ -105,6 +130,12 @@ export default function MusicPlayer() {
           const bassNote = activeTrack.bass[Math.floor(step / 4) % activeTrack.bass.length];
           playNote(bassNote, stepSeconds * 3.5, "triangle", when);
         }
+        if (activeTrack.id === "neon-galaxy") {
+          const harmony = [67, 71, 74, 69][Math.floor(step / 4) % 4];
+          playNote(harmony, stepSeconds * 1.8, "sawtooth", when);
+          if (step % 4 === 0) playKick(when);
+          if (step % 2 === 1) playNote(91, 0.045, "sine", when);
+        }
         stepRef.current += 1;
         timerRef.current = window.setTimeout(tick, stepSeconds * 1000);
       };
@@ -113,7 +144,7 @@ export default function MusicPlayer() {
       stop();
       setError(t("musicUnavailable"));
     }
-  }, [playNote, stop, t, volume]);
+  }, [playKick, playNote, stop, t, volume]);
 
   useEffect(() => {
     if (masterRef.current && audioRef.current) {

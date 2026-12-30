@@ -204,12 +204,13 @@ function Player({ blocks, shirt, onMove }: { blocks: BlockData[]; shirt?: string
   const group = useRef<THREE.Group>(null);
   const legs = useRef<THREE.Group>(null);
   const keys = useRef(new Set<string>());
-  const { camera } = useThree();
+  const { camera, controls } = useThree();
   const vel = useRef(0);
   const dir = new THREE.Vector3();
   const fwd = new THREE.Vector3();
   const right = new THREE.Vector3();
   const arms = useRef<THREE.Group>(null);
+  const cameraFollowPosition = useRef(new THREE.Vector3(2, 0.5, 3));
 
   useEffect(() => {
     const typing = (e: KeyboardEvent) => ["INPUT", "TEXTAREA"].includes((e.target as HTMLElement)?.tagName);
@@ -250,6 +251,15 @@ function Player({ blocks, shirt, onMove }: { blocks: BlockData[]; shirt?: string
     if (g.position.y <= floor) { g.position.y = floor; vel.current = 0; if (k.has(" ")) vel.current = 7; }
     if (legs.current) legs.current.rotation.x = moving ? Math.sin(state.clock.elapsedTime * 10) * 0.6 : 0;
     if (arms.current) arms.current.rotation.x = moving ? -Math.sin(state.clock.elapsedTime * 10) * 0.45 : 0;
+    const orbit = controls as { target?: THREE.Vector3 } | null;
+    if (orbit?.target) {
+      const shift = g.position.clone().sub(cameraFollowPosition.current);
+      if (shift.lengthSq() > 0) {
+        orbit.target.add(shift);
+        camera.position.add(shift);
+        cameraFollowPosition.current.copy(g.position);
+      }
+    }
     if (onMove && state.clock.elapsedTime - lastSend.current > 0.1) { lastSend.current = state.clock.elapsedTime; onMove(g.position.x, g.position.y, g.position.z, g.rotation.y); }
   });
 
@@ -290,7 +300,7 @@ export default function GameCanvas({ blocks, onBlockClick, onGroundClick, fov = 
     {blocks.map(block => <Block key={block.id} block={block} onClick={onBlockClick} />)}
     <Ground onGroundClick={onGroundClick} />
     <Grid position={[0, -0.5, 0]} cellSize={1} cellThickness={0.5} sectionSize={5} sectionThickness={1} fadeDistance={60} infiniteGrid />
-    <OrbitControls makeDefault enableRotate enablePan enableZoom minDistance={3} maxDistance={35} maxPolarAngle={Math.PI / 2.05}
+    <OrbitControls makeDefault target={[2, 0.5, 3]} enableRotate enablePan enableZoom minDistance={3} maxDistance={35} maxPolarAngle={Math.PI / 2.05}
       rotateSpeed={0.8} panSpeed={0.8} screenSpacePanning />
   </Canvas>;
 }

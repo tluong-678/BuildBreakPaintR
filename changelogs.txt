@@ -55,4 +55,5 @@
 - Refined pixel textures with sharper, richer material patterns and stronger highlights.
 - Tidied mobile portrait and landscape headers, build toolbar spacing, and touch-control sizing.
 - Reworked the player into a detailed pixel adventurer with a cap, jacket badge, boots, and animated arms.
-- Fixed camera controls by removing the player-follow update that interfered with orbit and pan; rotate, pan, and zoom are enabled explicitly.
+- Fixed the camera pivot to center on the player instead of the block at world origin; camera follows player movement without interrupting manual orbit or pan.
+- Added Neon Galaxy, an original layered chiptune track with harmony, bass, and synthesized beat accents; localized the title in English, Vietnamese, and Chinese.
