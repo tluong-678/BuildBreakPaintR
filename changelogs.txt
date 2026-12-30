@@ -50,3 +50,9 @@
 - Added 28 buildable item types, pixel-textured materials, and distinct 3D shapes for props and nature items.
 - Solo and multiplayer worlds now preserve item types when placed, synchronized, saved, and loaded; older worlds remain compatible.
 - Added English, Vietnamese, and Chinese names for all categories and items.
+
+[UPDATE 1.4 BETA 2]
+- Refined pixel textures with sharper, richer material patterns and stronger highlights.
+- Tidied mobile portrait and landscape headers, build toolbar spacing, and touch-control sizing.
+- Reworked the player into a detailed pixel adventurer with a cap, jacket badge, boots, and animated arms.
+- Fixed camera controls by removing the player-follow update that interfered with orbit and pan; rotate, pan, and zoom are enabled explicitly.

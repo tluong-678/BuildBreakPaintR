@@ -53,29 +53,47 @@ function getPixelTexture(type: BlockTypeId) {
   if (typeof document === "undefined") return null;
   const pattern = getCatalogItem(type).texture;
   const canvas = document.createElement("canvas");
-  canvas.width = 16;
-  canvas.height = 16;
+  canvas.width = 32;
+  canvas.height = 32;
   const context = canvas.getContext("2d");
   if (!context) return null;
   let seed = [...type].reduce((sum, char) => sum + char.charCodeAt(0), 0);
-  for (let y = 0; y < 16; y += 2) {
-    for (let x = 0; x < 16; x += 2) {
+  for (let y = 0; y < 32; y += 2) {
+    for (let x = 0; x < 32; x += 2) {
       seed = (seed * 1664525 + 1013904223) >>> 0;
       let shade = ["#ffffff", "#d9d9d9", "#eeeeee", "#bcbcbc"][(seed >>> 28) % 4];
-      if (pattern === "brick" && y % 6 === 0) shade = "#777777";
-      else if (pattern === "wood" && x % 6 === 0) shade = "#999999";
-      else if (pattern === "paper" && y % 6 === 0) shade = "#c8c8c8";
-      else if (pattern === "water" && y % 6 === 0) shade = "#b0b0b0";
-      else if (pattern === "glass" && (x + y) % 8 < 2) shade = "#ffffff";
-      else if (pattern === "fabric" && (x + y) % 6 === 0) shade = "#a9a9a9";
-      else if (pattern === "steel" && x % 8 === 0) shade = "#b3b3b3";
-      else if (pattern === "gold" && (x + y) % 8 === 0) shade = "#bdbdbd";
-      else if (pattern === "copper" && x % 8 < 2) shade = "#c2c2c2";
-      else if (pattern === "nature" && seed % 5 === 0) shade = "#adadad";
+      if (pattern === "brick") {
+        const row = Math.floor(y / 8);
+        if (y % 8 < 2 || (x + (row % 2) * 8) % 16 < 2) shade = "#777777";
+        else if (y % 8 < 4) shade = "#ffffff";
+      } else if (pattern === "wood") {
+        if (x % 10 < 2) shade = "#999999";
+        else if (x % 10 < 4 && (y + seed) % 8 < 4) shade = "#ffffff";
+      } else if (pattern === "paper") {
+        if (y % 8 < 2) shade = "#bcbcbc";
+        else if (y % 8 < 4) shade = "#ffffff";
+      } else if (pattern === "water") {
+        if (y % 10 < 2) shade = "#aaaaaa";
+        else if ((x + Math.floor(y / 10) * 8) % 16 < 4 && y % 10 < 6) shade = "#ffffff";
+      } else if (pattern === "glass") {
+        if (x === y || x === y + 2 || (x + y) % 18 < 2) shade = "#ffffff";
+      } else if (pattern === "fabric") {
+        if ((x + y) % 8 < 2) shade = "#a9a9a9";
+        else if ((x - y + 32) % 8 < 2) shade = "#ffffff";
+      } else if (pattern === "steel") {
+        if (x % 12 < 2) shade = "#aaaaaa";
+        else if ((x + y) % 16 < 3) shade = "#ffffff";
+      } else if (pattern === "gold" || pattern === "copper") {
+        if ((x + y) % 12 < 2) shade = "#a5a5a5";
+        else if ((x - y + 32) % 16 < 3) shade = "#ffffff";
+      } else if (pattern === "nature" && seed % 5 === 0) shade = "#adadad";
       context.fillStyle = shade;
       context.fillRect(x, y, 2, 2);
     }
   }
+  context.strokeStyle = "#00000020";
+  context.lineWidth = 2;
+  context.strokeRect(1, 1, 30, 30);
   const texture = new THREE.CanvasTexture(canvas);
   texture.magFilter = THREE.NearestFilter;
   texture.minFilter = THREE.NearestFilter;
@@ -122,16 +140,37 @@ function Block({ block, onClick }: { block: BlockData; onClick: (id: string, fac
 
 export type RemotePlayer = { id: string; username: string; color: string; x: number; y: number; z: number; ry: number };
 
-function Character({ shirt = "#e63946", legs }: { shirt?: string; legs?: React.RefObject<THREE.Group | null> }) {
+function Character({ shirt = "#e63946", legs, arms }: {
+  shirt?: string;
+  legs?: React.RefObject<THREE.Group | null>;
+  arms?: React.RefObject<THREE.Group | null>;
+}) {
   return <>
-    <mesh raycast={() => null} position={[0, 0.95, 0]} castShadow><boxGeometry args={[0.5, 0.5, 0.5]} /><meshStandardMaterial color="#f2c9a0" /></mesh>
-    <mesh raycast={() => null} position={[0, 0.5, 0]} castShadow><boxGeometry args={[0.55, 0.65, 0.3]} /><meshStandardMaterial color={shirt} /></mesh>
-    <mesh raycast={() => null} position={[0, 1.12, 0.13]}><boxGeometry args={[0.53, 0.2, 0.26]} /><meshStandardMaterial color="#4a2c17" /></mesh>
-    <mesh raycast={() => null} position={[-0.1, 0.97, 0.26]}><boxGeometry args={[0.07, 0.07, 0.02]} /><meshStandardMaterial color="#111" /></mesh>
-    <mesh raycast={() => null} position={[0.1, 0.97, 0.26]}><boxGeometry args={[0.07, 0.07, 0.02]} /><meshStandardMaterial color="#111" /></mesh>
+    <mesh raycast={() => null} position={[0, 0.98, 0]} castShadow><boxGeometry args={[0.46, 0.46, 0.4]} /><meshStandardMaterial color="#f2c9a0" /></mesh>
+    <mesh raycast={() => null} position={[0, 1.19, -0.015]} castShadow><boxGeometry args={[0.5, 0.13, 0.43]} /><meshStandardMaterial color="#30253f" /></mesh>
+    <mesh raycast={() => null} position={[0, 1.12, 0.1]} castShadow><boxGeometry args={[0.5, 0.12, 0.25]} /><meshStandardMaterial color="#30253f" /></mesh>
+    <mesh raycast={() => null} position={[0, 1.25, 0.015]} castShadow><boxGeometry args={[0.52, 0.09, 0.46]} /><meshStandardMaterial color="#f0a52e" /></mesh>
+    <mesh raycast={() => null} position={[0, 1.2, 0.25]} castShadow><boxGeometry args={[0.58, 0.07, 0.2]} /><meshStandardMaterial color="#ffc34e" /></mesh>
+    <mesh raycast={() => null} position={[-0.12, 1.01, 0.21]}><boxGeometry args={[0.085, 0.085, 0.035]} /><meshStandardMaterial color="#fff4d6" /></mesh>
+    <mesh raycast={() => null} position={[0.12, 1.01, 0.21]}><boxGeometry args={[0.085, 0.085, 0.035]} /><meshStandardMaterial color="#fff4d6" /></mesh>
+    <mesh raycast={() => null} position={[-0.12, 1.01, 0.232]}><boxGeometry args={[0.04, 0.055, 0.02]} /><meshStandardMaterial color="#493a6a" /></mesh>
+    <mesh raycast={() => null} position={[0.12, 1.01, 0.232]}><boxGeometry args={[0.04, 0.055, 0.02]} /><meshStandardMaterial color="#493a6a" /></mesh>
+    <mesh raycast={() => null} position={[0, 0.91, 0.22]}><boxGeometry args={[0.1, 0.045, 0.04]} /><meshStandardMaterial color="#ad725d" /></mesh>
+    <mesh raycast={() => null} position={[0, 0.55, 0]} castShadow><boxGeometry args={[0.58, 0.62, 0.34]} /><meshStandardMaterial color={shirt} /></mesh>
+    <mesh raycast={() => null} position={[0, 0.82, 0.18]}><boxGeometry args={[0.24, 0.1, 0.035]} /><meshStandardMaterial color="#f5d477" /></mesh>
+    <mesh raycast={() => null} position={[0.18, 0.59, 0.18]}><boxGeometry args={[0.1, 0.1, 0.035]} /><meshStandardMaterial color="#57d4da" emissive="#13585a" emissiveIntensity={0.35} /></mesh>
+    <mesh raycast={() => null} position={[0, 0.22, 0]}><boxGeometry args={[0.58, 0.12, 0.34]} /><meshStandardMaterial color="#362944" /></mesh>
+    <group ref={arms} position={[0, 0.77, 0]}>
+      <mesh raycast={() => null} position={[-0.39, -0.16, 0]} castShadow><boxGeometry args={[0.18, 0.4, 0.22]} /><meshStandardMaterial color={shirt} /></mesh>
+      <mesh raycast={() => null} position={[0.39, -0.16, 0]} castShadow><boxGeometry args={[0.18, 0.4, 0.22]} /><meshStandardMaterial color={shirt} /></mesh>
+      <mesh raycast={() => null} position={[-0.39, -0.39, 0.02]}><boxGeometry args={[0.17, 0.12, 0.2]} /><meshStandardMaterial color="#f2c9a0" /></mesh>
+      <mesh raycast={() => null} position={[0.39, -0.39, 0.02]}><boxGeometry args={[0.17, 0.12, 0.2]} /><meshStandardMaterial color="#f2c9a0" /></mesh>
+    </group>
     <group ref={legs} position={[0, 0.2, 0]}>
-      <mesh raycast={() => null} position={[-0.14, -0.02, 0]} castShadow><boxGeometry args={[0.2, 0.4, 0.22]} /><meshStandardMaterial color="#264a8c" /></mesh>
-      <mesh raycast={() => null} position={[0.14, -0.02, 0]} castShadow><boxGeometry args={[0.2, 0.4, 0.22]} /><meshStandardMaterial color="#264a8c" /></mesh>
+      <mesh raycast={() => null} position={[-0.14, -0.02, 0]} castShadow><boxGeometry args={[0.21, 0.4, 0.24]} /><meshStandardMaterial color="#3657a1" /></mesh>
+      <mesh raycast={() => null} position={[0.14, -0.02, 0]} castShadow><boxGeometry args={[0.21, 0.4, 0.24]} /><meshStandardMaterial color="#3657a1" /></mesh>
+      <mesh raycast={() => null} position={[-0.14, -0.2, 0.06]} castShadow><boxGeometry args={[0.23, 0.12, 0.32]} /><meshStandardMaterial color="#202033" /></mesh>
+      <mesh raycast={() => null} position={[0.14, -0.2, 0.06]} castShadow><boxGeometry args={[0.23, 0.12, 0.32]} /><meshStandardMaterial color="#202033" /></mesh>
     </group>
   </>;
 }
@@ -139,6 +178,7 @@ function Character({ shirt = "#e63946", legs }: { shirt?: string; legs?: React.R
 function Remote({ p }: { p: RemotePlayer }) {
   const group = useRef<THREE.Group>(null);
   const legs = useRef<THREE.Group>(null);
+  const arms = useRef<THREE.Group>(null);
   const last = useRef(new THREE.Vector3(p.x, p.y, p.z));
   useFrame((state, delta) => {
     const g = group.current; if (!g) return;
@@ -148,10 +188,11 @@ function Remote({ p }: { p: RemotePlayer }) {
     let d = p.ry - g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
     g.rotation.y += d * Math.min(1, delta * 10);
     if (legs.current) legs.current.rotation.x = moving ? Math.sin(state.clock.elapsedTime * 10) * 0.6 : 0;
+    if (arms.current) arms.current.rotation.x = moving ? -Math.sin(state.clock.elapsedTime * 10) * 0.45 : 0;
     last.current.copy(g.position);
   });
   return <group ref={group} position={[p.x, p.y, p.z]}>
-    <Character shirt={p.color} legs={legs} />
+    <Character shirt={p.color} legs={legs} arms={arms} />
     <Html position={[0, 1.55, 0]} center distanceFactor={9} style={{ pointerEvents: "none" }}>
       <span style={{ fontFamily: "var(--font-pixel), monospace", fontSize: 11, color: "#fff", background: "#1b1230cc", border: "3px solid #0d0820", padding: "3px 6px", whiteSpace: "nowrap" }}>{p.username}</span>
     </Html>
@@ -163,11 +204,12 @@ function Player({ blocks, shirt, onMove }: { blocks: BlockData[]; shirt?: string
   const group = useRef<THREE.Group>(null);
   const legs = useRef<THREE.Group>(null);
   const keys = useRef(new Set<string>());
-  const { camera, controls } = useThree();
+  const { camera } = useThree();
   const vel = useRef(0);
   const dir = new THREE.Vector3();
   const fwd = new THREE.Vector3();
   const right = new THREE.Vector3();
+  const arms = useRef<THREE.Group>(null);
 
   useEffect(() => {
     const typing = (e: KeyboardEvent) => ["INPUT", "TEXTAREA"].includes((e.target as HTMLElement)?.tagName);
@@ -207,15 +249,11 @@ function Player({ blocks, shirt, onMove }: { blocks: BlockData[]; shirt?: string
     g.position.y += vel.current * delta;
     if (g.position.y <= floor) { g.position.y = floor; vel.current = 0; if (k.has(" ")) vel.current = 7; }
     if (legs.current) legs.current.rotation.x = moving ? Math.sin(state.clock.elapsedTime * 10) * 0.6 : 0;
+    if (arms.current) arms.current.rotation.x = moving ? -Math.sin(state.clock.elapsedTime * 10) * 0.45 : 0;
     if (onMove && state.clock.elapsedTime - lastSend.current > 0.1) { lastSend.current = state.clock.elapsedTime; onMove(g.position.x, g.position.y, g.position.z, g.rotation.y); }
-    const c = controls as unknown as { target: THREE.Vector3; update: () => void } | null;
-    if (c?.target) {
-      const delta3 = g.position.clone().add(new THREE.Vector3(0, 0.8, 0)).sub(c.target).multiplyScalar(Math.min(1, delta * 6));
-      c.target.add(delta3); camera.position.add(delta3); c.update();
-    }
   });
 
-  return <group ref={group} position={[2, 2, 3]}><Character shirt={shirt} legs={legs} /></group>;
+  return <group ref={group} position={[2, 2, 3]}><Character shirt={shirt} legs={legs} arms={arms} /></group>;
 }
 
 // Ground and grid follow the camera so the world never ends.
@@ -252,6 +290,7 @@ export default function GameCanvas({ blocks, onBlockClick, onGroundClick, fov = 
     {blocks.map(block => <Block key={block.id} block={block} onClick={onBlockClick} />)}
     <Ground onGroundClick={onGroundClick} />
     <Grid position={[0, -0.5, 0]} cellSize={1} cellThickness={0.5} sectionSize={5} sectionThickness={1} fadeDistance={60} infiniteGrid />
-    <OrbitControls makeDefault minDistance={3} maxDistance={35} maxPolarAngle={Math.PI / 2.05} />
+    <OrbitControls makeDefault enableRotate enablePan enableZoom minDistance={3} maxDistance={35} maxPolarAngle={Math.PI / 2.05}
+      rotateSpeed={0.8} panSpeed={0.8} screenSpacePanning />
   </Canvas>;
 }

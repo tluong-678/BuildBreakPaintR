@@ -7,7 +7,7 @@
 .top button:hover,.toolbar button:hover,.dialog button:hover,.chatInput button:hover,.panelBtn:hover{filter:brightness(1.15)}
 .top button:active,.toolbar button:active,.dialog button:active,.chatInput button:active,.panelBtn:active{transform:translate(2px,2px)}
 .stage{flex:1;min-height:0;position:relative}
-.stage canvas{display:block}
+.stage canvas{display:block;touch-action:none}
 .toolbar{display:flex;justify-content:center;gap:10px;align-items:center;padding:10px;background:var(--panel);border-top:4px solid var(--edge);flex-wrap:wrap}
 .toolbar .active{background:var(--accent2);color:#2a1500;text-shadow:none;box-shadow:inset -4px -4px 0 #a85a14,inset 4px 4px 0 #ffd28a}
 .color{display:flex;gap:8px;align-items:center}
@@ -68,6 +68,16 @@
 .mobile .mpSide .chat{padding:8px}
 .mobile .top h1{font-size:11px}
 .mobile .toolbar{flex:none}
+@media(max-width:520px){
+  .mobile .top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px}
+  .mobile .top>a,.mobile .top h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mobile .top span{grid-column:1/-1;grid-row:2;font-size:11px}
+  .mobile .top button{min-width:0;grid-row:1;padding:7px 3px;font-size:7px}
+  .mobile.multiPage .top h1{text-align:center}
+  .mobile.multiPage .top>a:last-child{display:none}
+  .mobile .toolbar{justify-content:center;gap:4px;padding:5px 5px calc(5px + env(safe-area-inset-bottom))}
+  .mobile .toolbar>div{max-width:calc(100vw - 24px)}
+}
 .gameColumn{display:flex;flex-direction:column;min-height:0}
 .mpSide{overflow-y:auto}
 .friendList{display:grid;gap:6px;max-height:220px;overflow-y:auto}
@@ -112,6 +122,7 @@
   .mobile .stage{min-height:0}
   .mobile .toolbar{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;min-height:42px;padding:3px 6px;gap:5px}
   .mobile .toolbar button{flex:none;font-size:8px;padding:6px}
+  .mobile .toolbar>div{flex:none;max-width:165px}
   .mobile .toolbar .color{flex:none;font-size:12px}
   .mobile .toolbar .color input{width:32px;height:28px}
   .mobile .toolbar span{display:none}

@@ -19,7 +19,7 @@ export default function BlocksTypePicker({ selected, onSelect }: {
   return <div className={styles.root}>
     <button type="button" className={styles.trigger} aria-expanded={open} onClick={() => setOpen(value => !value)}>
       <span className={styles.swatch} style={{ backgroundColor: current.color }} />
-      {t("blocksType")}: {t(current.label)}
+      <span className={styles.triggerLabel}>{t("blocksType")}: {t(current.label)}</span>
     </button>
     {open && <section className={styles.panel} aria-label={t("blocksType")}>
       <header className={styles.header}>
