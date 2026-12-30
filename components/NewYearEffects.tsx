@@ -11,7 +11,7 @@ const fireworks = [
   { x: "7%", y: "77%", delay: "5.5s", color: "blue" }
 ];
 
-const confetti = Array.from({ length: 24 }, (_, index) => ({
+const confetti = Array.from({ length: 12 }, (_, index) => ({
   left: `${(index * 43 + 7) % 100}%`,
   delay: `${(index % 12) * -0.8}s`,
   duration: `${7 + (index % 5)}s`,
@@ -30,6 +30,5 @@ export default function NewYearEffects() {
       key={`confetti-${index}`}
       style={{ left: piece.left, animationDelay: piece.delay, animationDuration: piece.duration }}
     />)}
-    <span className={styles.banner}>HAPPY NEW YEAR!</span>
   </div>;
 }

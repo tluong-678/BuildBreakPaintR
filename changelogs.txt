@@ -54,6 +54,7 @@
 [UPDATE 1.4 BETA 2]
 - Refined pixel textures with sharper, richer material patterns and stronger highlights.
 - Tidied mobile portrait and landscape headers, build toolbar spacing, and touch-control sizing.
+- Cleaned up New Year decorations and restyled mobile navigation so effects and default button colors do not cover the game controls.
 - Kept the BlocksType picker visible at the start of the build toolbar in both portrait and landscape layouts.
 - Reworked the player into a detailed pixel adventurer with a cap, jacket badge, boots, and animated arms.
 - Fixed the camera pivot to start centered on the player instead of a block; camera follows player movement without interrupting manual orbit or pan.

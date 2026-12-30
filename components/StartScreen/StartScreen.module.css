@@ -47,3 +47,5 @@
 .newYear .copy h1 span{color:#ffd166}
 .newYear .primary{background:#e7b64c;border-color:#614113;box-shadow:inset -4px -4px 0 #9b541a,inset 4px 4px 0 #fff0a1}
 .newYear .secondary,.newYear .header button{background:#315b78}
+.newYear .header,.newYear .hero{z-index:31}
+.newYear .overlay{z-index:40}
