@@ -540,8 +540,8 @@ export default function MultiplayerClient() {
           {isMobile && <MobileControls />}
         </section>
         <nav className={styles.toolbar}>
-          {(["build", "break", "paint"] as Tool[]).map(toolName => <button key={toolName} className={tool === toolName ? styles.active : ""} onClick={() => setTool(toolName)}>{t(toolName)}</button>)}
           {tool === "build" && <BlocksTypePicker selected={selectedType} onSelect={type => { setSelectedType(type); setPaint(getCatalogItem(type).color); }} />}
+          {(["build", "break", "paint"] as Tool[]).map(toolName => <button key={toolName} className={tool === toolName ? styles.active : ""} onClick={() => setTool(toolName)}>{t(toolName)}</button>)}
           <label className={styles.color}>{t("color")} <input type="color" value={paint} onChange={e => setPaint(e.target.value)} /></label>
         </nav>
       </div>

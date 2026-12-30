@@ -192,8 +192,8 @@ export default function GameClient() {
     <header className={styles.top}><a href="/">{t("back")}</a><span>{message || t("gameHint")}</span><button className={styles.modeButton} onClick={toggleNewYear} aria-pressed={newYearEnabled}>{newYearEnabled ? t("newYearOn") : t("newYearTheme")}</button><button className={styles.modeButton} onClick={() => setMode(mode === "pc" ? "mobile" : "pc")}>{mode === "pc" ? t("mobileMode") : t("pcMode")}</button><button onClick={() => setPanel("menu")}>{t("menu")}</button></header>
     <section className={styles.stage}><GameCanvas blocks={blocks} fov={fov} onBlockClick={blockClick} onGroundClick={groundClick} />{mode === "mobile" && <MobileControls />}</section>
     <nav className={styles.toolbar}>
-      {(["build", "break", "paint"] as Tool[]).map(k => <button key={k} className={tool === k ? styles.active : ""} onClick={() => setTool(k)}>{toolLabel[k]}</button>)}
       {tool === "build" && <BlocksTypePicker selected={selectedType} onSelect={type => { setSelectedType(type); setPaint(getCatalogItem(type).color); }} />}
+      {(["build", "break", "paint"] as Tool[]).map(k => <button key={k} className={tool === k ? styles.active : ""} onClick={() => setTool(k)}>{toolLabel[k]}</button>)}
       <button onClick={undo} disabled={past.current.length === 0}>{t("undo")}</button>
       <button onClick={redo} disabled={future.current.length === 0}>{t("redo")}</button>
       {palette.map(c => <button key={c} aria-label={c} onClick={() => setPaint(c)} style={{ background: c, width: 24, height: 24, padding: 0, borderRadius: 6, border: paint === c ? "2px solid #fff" : "1px solid #555" }} />)}

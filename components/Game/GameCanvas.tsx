@@ -210,7 +210,7 @@ function Player({ blocks, shirt, onMove }: { blocks: BlockData[]; shirt?: string
   const fwd = new THREE.Vector3();
   const right = new THREE.Vector3();
   const arms = useRef<THREE.Group>(null);
-  const cameraFollowPosition = useRef(new THREE.Vector3(2, 0.5, 3));
+  const cameraFollowPosition = useRef(new THREE.Vector3(2, 2, 3));
 
   useEffect(() => {
     const typing = (e: KeyboardEvent) => ["INPUT", "TEXTAREA"].includes((e.target as HTMLElement)?.tagName);
@@ -300,7 +300,7 @@ export default function GameCanvas({ blocks, onBlockClick, onGroundClick, fov = 
     {blocks.map(block => <Block key={block.id} block={block} onClick={onBlockClick} />)}
     <Ground onGroundClick={onGroundClick} />
     <Grid position={[0, -0.5, 0]} cellSize={1} cellThickness={0.5} sectionSize={5} sectionThickness={1} fadeDistance={60} infiniteGrid />
-    <OrbitControls makeDefault target={[2, 0.5, 3]} enableRotate enablePan enableZoom minDistance={3} maxDistance={35} maxPolarAngle={Math.PI / 2.05}
+    <OrbitControls makeDefault target={[2, 2, 3]} enableRotate enablePan enableZoom minDistance={3} maxDistance={35} maxPolarAngle={Math.PI / 2.05}
       rotateSpeed={0.8} panSpeed={0.8} screenSpacePanning />
   </Canvas>;
 }
