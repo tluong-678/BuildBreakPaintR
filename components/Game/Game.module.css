@@ -100,6 +100,35 @@
 .mobile .privateMessages{max-height:180px}
 .mobile .friendRow .actionsRow button{font-size:8px;padding:7px 5px}
 .mobile .mobileTabs button{font-size:8px}
+@media(orientation:landscape) and (max-height:900px){
+  .mobile{height:100dvh;height:100svh}
+  .mobile .top{min-height:38px;padding:3px 7px;gap:6px}
+  .mobile .top h1{font-size:9px}
+  .mobile .top a{font-size:8px}
+  .mobile .top span{font-size:12px}
+  .mobile .modeButton{font-size:8px;padding:5px}
+  .mobile .mpBody{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,34%);grid-template-rows:minmax(0,1fr) auto}
+  .mobile .gameColumn{grid-column:1;grid-row:1;min-height:0}
+  .mobile .stage{min-height:0}
+  .mobile .toolbar{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;min-height:42px;padding:3px 6px;gap:5px}
+  .mobile .toolbar button{flex:none;font-size:8px;padding:6px}
+  .mobile .toolbar .color{flex:none;font-size:12px}
+  .mobile .toolbar .color input{width:32px;height:28px}
+  .mobile .toolbar span{display:none}
+  .mobile .mobileTabs{grid-column:1;grid-row:2;display:flex;flex-wrap:nowrap;gap:3px;padding:3px}
+  .mobile .mobileTabs button{flex:1;padding:5px 2px;font-size:7px}
+  .mobile .mpSide{position:relative;grid-column:2;grid-row:1 / span 2;left:auto;right:auto;bottom:auto;max-height:none;height:100%;min-height:0;border:0;border-left:3px solid var(--edge);box-shadow:none;overflow:auto}
+  .mobile .mpSide:not(.mpSideOpen){display:flex}
+  .mobile .mpSide .mpBlock{padding:6px}
+  .mobile .mpSide .chat{min-height:100px;padding:6px}
+  .mobile .mpSide .chatMessages{min-height:55px}
+  .mobile .friendList{max-height:100px}
+  .mobile .privateInbox{padding:6px}
+  .mobile .privateMessages{max-height:90px;min-height:50px}
+  .mobile .friendRow{padding:5px;gap:4px}
+  .mobile .friendRow .actionsRow button{font-size:7px;padding:5px 3px}
+  .mobile .vote{margin:5px;padding:6px}
+}
 .newYear{--panel:#211b45;--panel2:#343064;--edge:#100d29;--accent:#ffe07c;--accent2:#d7a53c;--muted:#b9d7ee}
 .newYear .top{background:linear-gradient(90deg,#17132f,#25345c,#17132f);border-color:#d7a53c}
 .newYear .stage{box-shadow:inset 0 0 45px #53c8e733}
