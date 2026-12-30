@@ -9,7 +9,7 @@ import { getCatalogItem } from "./block-catalog";
 export type BlockFace = [number, number, number];
 
 type ItemPart = {
-  shape: "box" | "cylinder" | "sphere" | "rock";
+  shape: "box" | "cylinder" | "sphere" | "rock" | "crystal";
   position: [number, number, number];
   size: [number, number, number];
   color?: string;
@@ -28,6 +28,10 @@ function itemParts(type: BlockTypeId): ItemPart[] {
     case "bed": return [box([0, -0.13, 0], [0.88, 0.3, 0.88], "#75452e"), box([0, 0.06, 0], [0.84, 0.14, 0.82]), box([0, 0.15, -0.27], [0.5, 0.12, 0.25], "#f2eee1")];
     case "plantPot": return [cylinder([0, -0.22, 0], [0.38, 0.35, 0.38], "#b65f47"), cylinder([0, -0.02, 0], [0.4, 0.08, 0.4], "#dc8b56"), box([0, 0.25, 0], [0.13, 0.52, 0.13], "#438b48"), box([0.17, 0.32, 0], [0.28, 0.13, 0.13], "#5eb75c"), box([-0.16, 0.18, 0.08], [0.25, 0.13, 0.13], "#5eb75c")];
     case "waterForCup": return [cylinder([0, 0, 0], [0.28, 0.1, 0.28], "#69c8ec")];
+    case "sofa": return [box([0, -0.18, 0], [0.9, 0.28, 0.7], "#65414a"), box([0, 0.02, 0.02], [0.84, 0.32, 0.58]), box([0, 0.27, -0.27], [0.9, 0.44, 0.18]), box([-0.38, 0.02, 0], [0.16, 0.32, 0.68]), box([0.38, 0.02, 0], [0.16, 0.32, 0.68]), box([-0.2, 0.22, 0.12], [0.2, 0.2, 0.16], "#d88583"), box([0.2, 0.22, 0.12], [0.2, 0.2, 0.16], "#d88583")];
+    case "bookshelf": return [box([0, 0, 0], [0.88, 0.9, 0.18], "#87532d"), ...[-0.22, 0.08].flatMap(y => [box([0, y, 0.13], [0.8, 0.06, 0.14], "#d2a15d"), box([-0.2, y + 0.15, 0.1], [0.16, 0.24, 0.13], "#c9515e"), box([0, y + 0.15, 0.1], [0.16, 0.24, 0.13], "#4f82cc"), box([0.2, y + 0.15, 0.1], [0.16, 0.24, 0.13], "#e4bd4f")])];
+    case "window": return [box([0, 0, -0.08], [0.88, 0.88, 0.12], "#87532d"), box([0, 0, 0], [0.72, 0.72, 0.06], "#68cee5"), box([0, 0, 0.05], [0.07, 0.76, 0.08], "#e0bd72"), box([0, 0, 0.05], [0.76, 0.07, 0.08], "#e0bd72")];
+    case "door": return [box([0, 0, 0], [0.8, 0.96, 0.14], "#86502e"), box([0, 0, 0.08], [0.62, 0.78, 0.04], "#9e6738"), box([0.22, -0.04, 0.12], [0.07, 0.07, 0.05], "#f4d36c")];
     case "pencil": return [cylinder([0, 0, 0], [0.13, 0.84, 0.13], "#f1cf48"), cylinder([0, -0.43, 0], [0.14, 0.08, 0.14], "#db7e61"), cylinder([0, 0.43, 0], [0.13, 0.11, 0.13], "#e98eaa")];
     case "book": return [box([0, 0, 0], [0.68, 0.16, 0.86], "#c84f58"), box([0.03, 0.09, 0], [0.56, 0.04, 0.75], "#f5e6c6")];
     case "notebook": return [box([0, 0, 0], [0.72, 0.12, 0.9], "#4d83ce"), box([0, 0.07, 0], [0.62, 0.025, 0.78], "#fff3d4"), ...[-0.2, 0, 0.2].map(z => box([0, 0.09, z], [0.49, 0.01, 0.012], "#6ba8e8"))];
@@ -35,12 +39,17 @@ function itemParts(type: BlockTypeId): ItemPart[] {
     case "eraser": return [box([0, 0, 0], [0.58, 0.24, 0.38], "#ee91b0"), box([0, 0.13, 0], [0.58, 0.04, 0.38], "#f7e8d5")];
     case "backpack": return [box([0, 0, 0], [0.68, 0.72, 0.4], "#4a70b5"), box([0, -0.2, 0.22], [0.52, 0.32, 0.14], "#d17a46"), box([0, 0.37, 0], [0.36, 0.12, 0.32], "#e1b54d")];
     case "globe": return [{ shape: "sphere", position: [0, 0, 0], size: [0.72, 0.72, 0.72], color: "#4b9bd8" }, cylinder([0, -0.42, 0], [0.45, 0.1, 0.45], "#a87545")];
+    case "scissors": return [box([-0.16, 0.18, 0], [0.08, 0.52, 0.06], "#bdcbd3"), box([0.16, 0.18, 0], [0.08, 0.52, 0.06], "#bdcbd3"), cylinder([-0.12, -0.22, 0], [0.24, 0.12, 0.24], "#e68c9e"), cylinder([0.12, -0.22, 0], [0.24, 0.12, 0.24], "#76c6d6")];
+    case "paintbrush": return [cylinder([0, -0.05, 0], [0.14, 0.62, 0.14], "#b87942"), cylinder([0, 0.34, 0], [0.19, 0.24, 0.19], "#e16b71"), cylinder([0, 0.48, 0], [0.14, 0.08, 0.14], "#ffc65e")];
     case "grass": return [box([0, -0.38, 0], [0.9, 0.18, 0.9], "#6b9f4f"), ...[[-0.2, 0], [0.1, -0.2], [0.21, 0.18], [-0.1, 0.22]].map(([x, z]) => box([x, -0.05, z], [0.11, 0.58, 0.11], "#55ac58"))];
     case "flower": return [cylinder([0, -0.19, 0], [0.09, 0.42, 0.09], "#438f4a"), box([0.1, -0.18, 0], [0.22, 0.08, 0.12], "#6bc267"), box([0, 0.22, 0], [0.16, 0.16, 0.16], "#ffd35c"), ...[[0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2]].map(([x, z]) => box([x, 0.22, z], [0.16, 0.13, 0.16], "#ee75a9"))];
     case "tree": return [cylinder([0, -0.2, 0], [0.2, 0.58, 0.2], "#87532d"), box([0, 0.25, 0], [0.65, 0.56, 0.65], "#4f9d55"), box([0, 0.48, 0], [0.4, 0.34, 0.4], "#65b95e")];
     case "rock": return [{ shape: "rock", position: [0, 0, 0], size: [0.78, 0.58, 0.72] }];
     case "water": return [box([0, -0.31, 0], [0.92, 0.3, 0.92], "#398dcc"), box([0, -0.14, 0], [0.84, 0.035, 0.84], "#79d6ef")];
     case "log": return [cylinder([0, 0, 0], [0.5, 0.72, 0.5], "#85512e"), cylinder([0, 0.38, 0], [0.4, 0.035, 0.4], "#d19a5a")];
+    case "mushroom": return [cylinder([0, -0.15, 0], [0.22, 0.48, 0.22], "#f2dfbb"), { shape: "sphere", position: [0, 0.2, 0], size: [0.72, 0.38, 0.72], color: "#e87866" }, ...[[-0.16, 0.24], [0.16, 0.24], [0, 0.06]].map(([x, z]) => box([x, 0.3, z], [0.08, 0.06, 0.08], "#fff3d4"))];
+    case "cactus": return [cylinder([0, -0.02, 0], [0.34, 0.82, 0.34], "#4f9d55"), cylinder([-0.24, 0.02, 0], [0.16, 0.42, 0.16], "#65b95e"), cylinder([-0.18, 0.2, 0], [0.16, 0.16, 0.16], "#65b95e"), cylinder([0.22, 0.12, 0], [0.16, 0.38, 0.16], "#65b95e"), cylinder([0.17, 0.3, 0], [0.16, 0.16, 0.16], "#65b95e")];
+    case "crystal": return [{ shape: "crystal", position: [0, 0, 0], size: [0.58, 0.95, 0.58], color: "#9d83eb" }, { shape: "crystal", position: [0.25, -0.12, 0.05], size: [0.35, 0.62, 0.35], color: "#68d7e8" }];
     default: return [box([0, 0, 0], [1, 1, 1])];
   }
 }
@@ -86,6 +95,18 @@ function getPixelTexture(type: BlockTypeId) {
       } else if (pattern === "gold" || pattern === "copper") {
         if ((x + y) % 12 < 2) shade = "#a5a5a5";
         else if ((x - y + 32) % 16 < 3) shade = "#ffffff";
+      } else if (pattern === "stone") {
+        if (x % 12 < 2 || y % 10 < 2) shade = "#858585";
+        else if (seed % 7 === 0) shade = "#ffffff";
+      } else if (pattern === "sand") {
+        if (seed % 4 === 0) shade = "#ffffff";
+        else if (seed % 6 === 0) shade = "#aaaaaa";
+      } else if (pattern === "ice") {
+        if (x === y || x + y === 30 || (x + y) % 18 < 2) shade = "#ffffff";
+        else if (seed % 5 === 0) shade = "#c0c0c0";
+      } else if (pattern === "marble") {
+        if ((x + 2 * y + (seed % 9)) % 19 < 3) shade = "#999999";
+        else if ((x * 3 + y) % 23 < 2) shade = "#ffffff";
       } else if (pattern === "nature" && seed % 5 === 0) shade = "#adadad";
       context.fillStyle = shade;
       context.fillRect(x, y, 2, 2);
@@ -127,11 +148,12 @@ function Block({ block, onClick }: { block: BlockData; onClick: (id: string, fac
       const material = <meshStandardMaterial map={texture ?? undefined} color={materialColor}
         transparent={glass} opacity={glass ? 0.62 : part.opacity ?? 1}
         metalness={item.texture === "steel" || item.texture === "gold" || item.texture === "copper" ? 0.65 : 0}
-        roughness={item.texture === "steel" || item.texture === "gold" || item.texture === "copper" ? 0.32 : 0.82} />;
+        roughness={item.texture === "steel" || item.texture === "gold" || item.texture === "copper" ? 0.32 : item.texture === "ice" || item.texture === "glass" ? 0.18 : 0.82} />;
       const shared = { position: part.position, castShadow: true, receiveShadow: true, onClick: handleClick };
       if (part.shape === "cylinder") return <mesh key={index} {...shared}><cylinderGeometry args={[part.size[0] / 2, part.size[2] / 2, part.size[1], 8]} />{material}</mesh>;
-      if (part.shape === "sphere") return <mesh key={index} {...shared}><sphereGeometry args={[0.5, 8, 6]} />{material}</mesh>;
+      if (part.shape === "sphere") return <mesh key={index} {...shared} scale={part.size}><sphereGeometry args={[0.5, 8, 6]} />{material}</mesh>;
       if (part.shape === "rock") return <mesh key={index} {...shared} scale={part.size}><dodecahedronGeometry args={[0.5, 0]} />{material}</mesh>;
+      if (part.shape === "crystal") return <mesh key={index} {...shared} scale={part.size}><octahedronGeometry args={[0.5, 0]} />{material}</mesh>;
       return <mesh key={index} {...shared}><boxGeometry args={part.size} />{material}</mesh>;
     })}
   </group>;
@@ -251,14 +273,16 @@ function Player({ blocks, shirt, onMove }: { blocks: BlockData[]; shirt?: string
     if (g.position.y <= floor) { g.position.y = floor; vel.current = 0; if (k.has(" ")) vel.current = 7; }
     if (legs.current) legs.current.rotation.x = moving ? Math.sin(state.clock.elapsedTime * 10) * 0.6 : 0;
     if (arms.current) arms.current.rotation.x = moving ? -Math.sin(state.clock.elapsedTime * 10) * 0.45 : 0;
-    const orbit = controls as { target?: THREE.Vector3 } | null;
-    if (orbit?.target) {
+    const orbit = controls as { target?: THREE.Vector3; state?: number } | null;
+    if (orbit?.target && (orbit.state === undefined || orbit.state === -1)) {
       const shift = g.position.clone().sub(cameraFollowPosition.current);
       if (shift.lengthSq() > 0) {
         orbit.target.add(shift);
         camera.position.add(shift);
         cameraFollowPosition.current.copy(g.position);
       }
+    } else {
+      cameraFollowPosition.current.copy(g.position);
     }
     if (onMove && state.clock.elapsedTime - lastSend.current > 0.1) { lastSend.current = state.clock.elapsedTime; onMove(g.position.x, g.position.y, g.position.z, g.rotation.y); }
   });

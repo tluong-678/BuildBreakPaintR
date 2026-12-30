@@ -5,6 +5,7 @@ import { LANGS, useLang, type Lang } from "../../lib/i18n";
 import { useUiMode } from "../../lib/ui-mode";
 import { useNewYearTheme } from "../../lib/new-year-theme";
 import NewYearEffects from "../NewYearEffects";
+import SocialHub from "./SocialHub";
 
 type Mode = "login" | "register";
 
@@ -20,6 +21,7 @@ export default function StartScreen() {
   const [error, setError] = useState("");
   const [authErr, setAuthErr] = useState(false);
   const [user, setUser] = useState<{ username: string } | null>(null);
+  const [socialOpen, setSocialOpen] = useState(false);
 
   useEffect(() => {
     fetch("/api/auth/session").then(r => r.json()).then(d => setUser(d.user)).catch(() => {});
@@ -49,7 +51,7 @@ export default function StartScreen() {
 
   return <main className={`${styles.screen} ${newYearEnabled ? styles.newYear : ""}`}>
     {newYearEnabled && <NewYearEffects />}
-    <header className={styles.header}><div className={styles.logo}><img src="/logo.svg" alt="" />BBP</div><div className={styles.headerRight}>{user ? <><span>{t("hi")} {user.username}</span><button onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); setUser(null); }}>{t("logout")}</button></> : <button onClick={() => setMode("login")}>{t("login")}</button>}<button onClick={toggleNewYear} aria-pressed={newYearEnabled}>{newYearEnabled ? t("newYearOn") : t("newYearTheme")}</button><button onClick={() => setUiMode(uiMode === "pc" ? "mobile" : "pc")}>{uiMode === "pc" ? t("mobileMode") : t("pcMode")}</button><select aria-label={t("language")} value={lang} onChange={e => setLang(e.target.value as Lang)}>{LANGS.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}</select></div></header>
+    <header className={styles.header}><div className={styles.logo}><img src="/logo.svg" alt="" />BBP</div><div className={styles.headerRight}>{user ? <><span>{t("hi")} {user.username}</span><button className={styles.socialButton} onClick={() => setSocialOpen(true)}>{t("socialHub")}</button><button onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); setUser(null); }}>{t("logout")}</button></> : <button onClick={() => setMode("login")}>{t("login")}</button>}<button onClick={toggleNewYear} aria-pressed={newYearEnabled}>{newYearEnabled ? t("newYearOn") : t("newYearTheme")}</button><button onClick={() => setUiMode(uiMode === "pc" ? "mobile" : "pc")}>{uiMode === "pc" ? t("mobileMode") : t("pcMode")}</button>{uiMode === "mobile" && <small className={styles.orientationModes}>{t("portraitMode")} · {t("landscapeMode")}</small>}<select aria-label={t("language")} value={lang} onChange={e => setLang(e.target.value as Lang)}>{LANGS.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}</select></div></header>
     <section className={styles.hero}>
       <div className={styles.copy}><p className={styles.eyebrow}>{t("eyebrow")}</p><h1>Build, Break,<br/><span>Paint!</span></h1><p className={styles.description}>{t("desc")}</p>
         <div className={styles.actions}><button className={styles.primary} onClick={() => user ? window.location.assign("/game") : setMode("login")}>{t("play")}</button><button className={styles.secondary} onClick={() => user ? window.location.assign("/multiplayer") : setMode("login")}>{t("multiplayer")}</button></div>
@@ -67,5 +69,6 @@ export default function StartScreen() {
       <button className={styles.google} onClick={() => window.location.assign("/api/auth/google")}>{t("google")}</button>
       <p className={styles.switch}>{mode === "login" ? t("newHere") : t("haveAccount")} <button onClick={() => { setMode(mode === "login" ? "register" : "login"); setError(""); setAuthErr(false); }}>{mode === "login" ? t("register") : t("login")}</button></p>
     </section></div>}
+    {socialOpen && <SocialHub onClose={() => setSocialOpen(false)} />}
   </main>;
 }

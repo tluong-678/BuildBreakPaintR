@@ -59,3 +59,10 @@
 - Reworked the player into a detailed pixel adventurer with a cap, jacket badge, boots, and animated arms.
 - Fixed the camera pivot to start centered on the player instead of a block; camera follows player movement without interrupting manual orbit or pan.
 - Added Neon Galaxy, an original layered chiptune track with harmony, bass, and synthesized beat accents; localized the title in English, Vietnamese, and Chinese.
+
+[UPDATE 1.4 BETA 3]
+- Added a start-screen friends and inbox hub with friend requests, private conversations, unread indicators, online status, and room joining.
+- Reworked landscape multiplayer into a full-screen game with icon drawers for room chat, players, friends, inbox, world votes, and help; portrait keeps its stacked panels.
+- Expanded BlocksType with 13 more textured items, including stone, ice, marble, furniture, school tools, mushrooms, cacti, and crystals.
+- Added translated orientation labels, help text, and item names in English, Vietnamese, and Chinese.
+- Prevented player-follow camera updates from fighting active orbit, pan, or zoom input.

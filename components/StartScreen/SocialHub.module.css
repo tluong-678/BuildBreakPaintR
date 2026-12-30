@@ -1,0 +1,33 @@
+.scrim{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:16px;background:#08051acc}
+.panel{display:flex;width:min(760px,100%);height:min(680px,90dvh);min-height:320px;flex-direction:column;overflow:hidden;padding:14px;background:var(--panel);color:var(--text);border:4px solid var(--accent);box-shadow:8px 8px 0 #0009,inset 3px 3px 0 #ffffff1a}
+.header{display:flex;align-items:center;justify-content:space-between}
+.header h2{margin:0;color:var(--accent);font-size:13px}
+.header button,.tabs button,.row button,.addForm button,.conversations button,.sendForm button{font-family:var(--font-pixel),monospace;font-size:9px;padding:8px;background:var(--panel2);color:var(--text);border:3px solid var(--edge);box-shadow:inset -3px -3px 0 #0005,inset 3px 3px 0 #fff2}
+.header .close{font-size:18px;padding:2px 9px}
+.tabs{display:flex;gap:8px;margin:12px 0;border-bottom:3px solid var(--edge)}
+.tabs button{flex:1}
+.tabs .active{background:var(--accent2);color:#241503}
+.content,.inbox{min-height:0;overflow:auto;flex:1}
+.content h3,.inbox h3{margin:12px 0 6px;color:var(--accent);font-size:10px}
+.content p,.inbox p{font-size:17px}
+.addForm,.sendForm{display:flex;gap:6px}
+.addForm input,.sendForm input{flex:1;min-width:0;padding:8px;background:#120b26;color:var(--text);border:3px solid var(--edge);font-size:18px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;padding:8px;background:var(--panel2);border:3px solid var(--edge)}
+.row>div:first-child{display:flex;min-width:0;flex-direction:column}
+.row small{color:var(--muted);font-size:15px}
+.actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.actions button{font-size:8px}
+.inbox{display:flex;flex-direction:column}
+.conversations{display:grid;gap:5px;max-height:140px;overflow:auto}
+.conversations button{display:flex;flex-direction:column;gap:3px;text-align:left}
+.conversations span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-body),monospace;font-size:15px}
+.conversations .conversationActive{border-color:var(--accent)}
+.messages{display:flex;min-height:70px;flex:1;flex-direction:column;gap:6px;overflow:auto;padding:8px;background:#120b26;border:3px solid var(--edge)}
+.messages p{max-width:85%;margin:0;padding:7px;background:var(--panel2);overflow-wrap:anywhere}
+.messages .own{align-self:flex-end}
+.messages .incoming{align-self:flex-start;background:#2c4e67}
+.sendForm{margin-top:7px}
+.error,.notice{margin:5px 0;font-size:15px}
+.error{color:#ff9292}
+.notice{color:var(--accent)}
+@media(max-width:600px){.scrim{align-items:end;padding:0}.panel{width:100%;height:min(82dvh,720px);padding:10px;border-bottom:0}.row{align-items:flex-start;flex-direction:column}.actions{justify-content:flex-start}.actions button,.addForm button,.sendForm button{min-height:38px}}
